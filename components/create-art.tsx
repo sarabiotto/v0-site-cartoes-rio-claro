@@ -19,13 +19,13 @@ export function CreateArt() {
               <Sparkles className="h-4 w-4" />
               Ferramenta de IA
             </div>
-            
+
             <h2 className="mb-4 text-balance text-3xl font-bold tracking-tight text-white md:text-4xl lg:text-5xl">
-              Crie a arte voce mesmo, exatamente do seu jeito!
+              Crie a arte você mesmo, exatamente do seu jeito!
             </h2>
-            
+
             <p className="mx-auto mb-8 max-w-2xl text-pretty text-lg text-white/80">
-              Nao dependa de ninguem para tirar sua ideia do papel. Com nossa ferramenta de IA, voce tem total liberdade para criar cartoes e panfletos incriveis em minutos. Rapido, facil e profissional.
+              Nao dependa de ninguém para tirar sua idéia do papel. Com nossa ferramenta de IA, você tem total liberdade para criar cartões e panfletos incriveis em minutos. Rapido, facil e profissional.
             </p>
 
             {/* CTA Button with Badge */}
@@ -44,7 +44,7 @@ export function CreateArt() {
                 {/* Badge */}
                 <span className="absolute -right-3 -top-3 flex items-center gap-1 rounded-full bg-green-500 px-3 py-1 text-xs font-bold text-white shadow-lg">
                   <Zap className="h-3 w-3" />
-                  Gratis
+                  Grátis
                 </span>
               </div>
             </div>
@@ -56,24 +56,24 @@ export function CreateArt() {
               <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F5D000]/20">
                 <Zap className="h-6 w-6 text-[#F5D000]" />
               </div>
-              <h3 className="font-semibold text-white">Super Rapido</h3>
-              <p className="text-sm text-white/70">Crie sua arte em poucos minutos, sem complicacao</p>
+              <h3 className="font-semibold text-white">Super Rápido</h3>
+              <p className="text-sm text-white/70">Crie sua arte em poucos minutos, sem complicação</p>
             </div>
-            
+
             <div className="flex flex-col items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-6 text-center">
               <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F5D000]/20">
                 <ThumbsUp className="h-6 w-6 text-[#F5D000]" />
               </div>
-              <h3 className="font-semibold text-white">Facil de Usar</h3>
-              <p className="text-sm text-white/70">Nao precisa ser designer, a IA faz o trabalho pesado</p>
+              <h3 className="font-semibold text-white">Fácil de Usar</h3>
+              <p className="text-sm text-white/70">Não precisa ser designer, a IA faz o trabalho pesado</p>
             </div>
-            
+
             <div className="flex flex-col items-center gap-3 rounded-xl border border-white/10 bg-white/5 p-6 text-center">
               <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F5D000]/20">
                 <Sparkles className="h-6 w-6 text-[#F5D000]" />
               </div>
               <h3 className="font-semibold text-white">Resultado Profissional</h3>
-              <p className="text-sm text-white/70">Artes com qualidade de impressao garantida</p>
+              <p className="text-sm text-white/70">Artes com qualidade de impressão garantida</p>
             </div>
           </div>
         </div>
