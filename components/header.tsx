@@ -3,7 +3,7 @@
 import Image from "next/image"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { Menu, X } from "lucide-react"
+import { Menu, X, Truck } from "lucide-react"
 import { useState } from "react"
 
 const navLinks = [
@@ -16,7 +16,17 @@ export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80">
+    <>
+      {/* Top Banner - Entrega */}
+      <div className="w-full bg-primary py-2 text-center text-sm text-primary-foreground">
+        <div className="container mx-auto flex items-center justify-center gap-2 px-4">
+          <Truck className="h-4 w-4" />
+          <span>
+            <strong>Entrega VIP:</strong> R$ 10,00 para toda região | <strong>Retirada:</strong> Grátis nos pontos parceiros
+          </span>
+        </div>
+      </div>
+      <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80">
       <div className="container mx-auto flex h-16 items-center justify-between px-4 md:px-6">
         <Link href="/" className="flex items-center">
           <Image
@@ -88,5 +98,6 @@ export function Header() {
         </div>
       )}
     </header>
+    </>
   )
 }
