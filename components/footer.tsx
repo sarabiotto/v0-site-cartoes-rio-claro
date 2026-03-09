@@ -62,12 +62,13 @@ export function Footer() {
               </li>
               <li className="flex items-center gap-2">
                 <MessageCircle className="h-4 w-4 shrink-0 text-[#F5D000]" />
-                <Link 
-                  href="https://wa.me/5519996124615" 
+                <Link
+                  href="https://wa.me/5519996124615"
                   target="_blank"
                   className="transition-colors hover:text-white"
                 >
-                  Duvidas Tecnicas: (19) 99612-4615
+                  Duvidas Técnicas:
+                  (19) 99612-4615
                 </Link>
               </li>
             </ul>
