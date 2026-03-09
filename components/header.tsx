@@ -29,11 +29,12 @@ export function Header() {
         <Link href="/" className="flex items-center">
           <Image
             src="/logo.png"
-            alt="Cartões Rio Claro"
+            alt="Cartoes Rio Claro"
             width={180}
             height={60}
             className="h-10 w-auto md:h-12"
             priority
+            unoptimized
           />
         </Link>
 

@@ -12,9 +12,10 @@ export function Footer() {
             <Image
               src="/logo.png"
               alt="Cartoes Rio Claro"
-              width={160}
-              height={60}
-              className="h-14 w-auto"
+              width={180}
+              height={70}
+              className="h-16 w-auto"
+              unoptimized
             />
             <p className="text-sm leading-relaxed text-white/70">
               Cartões Rio Claro - Representação Gráfica. Atendimento online para Rio Claro e região.
