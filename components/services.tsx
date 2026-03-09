@@ -12,7 +12,7 @@ const services = [
     icon: FileText,
     title: "Panfletos",
     description:
-      "Flyers e panfletos promocionais com impressão de alta definição e cores vibrantes.",
+      "Panfletos promocionais com impressão de alta definição e cores vibrantes.",
   },
   {
     icon: Image,
@@ -42,7 +42,7 @@ export function Services() {
             <span className="font-semibold text-primary">Vantagem Exclusiva</span>
           </div>
           <p className="text-sm text-muted-foreground">
-            Conectamos você aos maiores parques gráficos do Brasil, negociando os melhores preços e garantindo qualidade de impressão 300dpi com atendimento personalizado em Rio Claro e região.
+            Conectamos você aos maiores parques gráficos do Brasil, negociando os melhores preços e garantindo qualidade de impressão com atendimento personalizado em Rio Claro e região.
           </p>
         </div>
 

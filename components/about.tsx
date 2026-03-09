@@ -14,7 +14,7 @@ export function About() {
           <div className="space-y-4 text-muted-foreground leading-relaxed">
             <p>
               A <strong className="text-foreground">Cartões Rio Claro - Representação Gráfica</strong> oferece
-              atendimento 100% digital e personalizado para Rio Claro e região. Trabalhamos como representantes
+              atendimento online e personalizado para Rio Claro e região. Trabalhamos como representantes
               dos melhores parques gráficos do país, garantindo a você acesso a preços competitivos e qualidade
               de impressão premium.
             </p>
@@ -29,8 +29,8 @@ export function About() {
           <div className="mt-10 grid gap-6 sm:grid-cols-3">
             <div className="flex flex-col items-center gap-2 rounded-lg bg-secondary p-6">
               <Monitor className="h-8 w-8 text-primary" />
-              <span className="font-semibold text-foreground">100% Digital</span>
-              <span className="text-sm text-muted-foreground">Atendimento online sem complicação</span>
+              <span className="font-semibold text-foreground">Atendimento Online</span>
+              <span className="text-sm text-muted-foreground">Praticidade sem complicacao</span>
             </div>
             <div className="flex flex-col items-center gap-2 rounded-lg bg-secondary p-6">
               <Users className="h-8 w-8 text-primary" />

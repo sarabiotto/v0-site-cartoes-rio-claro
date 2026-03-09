@@ -17,7 +17,7 @@ export function Hero() {
             Impressão de Alta Qualidade em Rio Claro
           </h1>
           <p className="mb-8 text-pretty text-lg text-white/80 md:text-xl">
-            Representação gráfica 100% digital para Rio Claro e região. Cartões de visita, flyers e materiais promocionais com acabamento impecável.
+            Representação gráfica com atendimento online para Rio Claro e região. Cartões de visita, panfletos e grande variedade de materiais gráficos com acabamento impecável.
           </p>
           <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
             <Button

@@ -11,13 +11,13 @@ export function Footer() {
           <div className="space-y-4">
             <Image
               src="/logo.png"
-              alt="Cartões Rio Claro"
+              alt="Cartoes Rio Claro"
               width={160}
-              height={53}
-              className="h-12 w-auto brightness-0 invert"
+              height={60}
+              className="h-14 w-auto"
             />
             <p className="text-sm leading-relaxed text-white/70">
-              Cartões Rio Claro - Representação Gráfica. Atendimento 100% digital para Rio Claro e região.
+              Cartões Rio Claro - Representação Gráfica. Atendimento online para Rio Claro e região.
             </p>
           </div>
 
@@ -52,21 +52,21 @@ export function Footer() {
                 <span>
                   Rio Claro - SP
                   <br />
-                  Atendimento 100% Digital
+                  Atendimento Online
                 </span>
               </li>
               <li className="flex items-center gap-2">
                 <Mail className="h-4 w-4 shrink-0 text-[#F5D000]" />
-                <span>contato@cartoesrioclaro.com.br</span>
+                <span>cartoesrioclaro@gmail.com</span>
               </li>
               <li className="flex items-center gap-2">
                 <MessageCircle className="h-4 w-4 shrink-0 text-[#F5D000]" />
                 <Link 
-                  href="https://wa.me/5519999999999" 
+                  href="https://wa.me/5519996124615" 
                   target="_blank"
                   className="transition-colors hover:text-white"
                 >
-                  Dúvidas Técnicas (WhatsApp)
+                  Duvidas Tecnicas: (19) 99612-4615
                 </Link>
               </li>
             </ul>
@@ -78,22 +78,23 @@ export function Footer() {
             <ul className="mb-6 space-y-2 text-sm text-white/70">
               <li className="flex items-center gap-2">
                 <Clock className="h-4 w-4 shrink-0 text-[#F5D000]" />
-                <span>Segunda a Sexta: 8h às 18h</span>
+                <span>Segunda a Sexta: 8h as 18h</span>
               </li>
-              <li className="ml-6">Sábado: 8h às 12h</li>
             </ul>
 
             <h3 className="mb-3 font-semibold">Redes Sociais</h3>
             <div className="flex gap-3">
               <Link
-                href="#"
+                href="https://www.facebook.com/cartoes.rioclaro"
+                target="_blank"
                 className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-[#F5D000] hover:text-[#1a2744]"
                 aria-label="Facebook"
               >
                 <Facebook className="h-5 w-5" />
               </Link>
               <Link
-                href="#"
+                href="https://www.instagram.com/cartoes.rioclaro"
+                target="_blank"
                 className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-[#F5D000] hover:text-[#1a2744]"
                 aria-label="Instagram"
               >
