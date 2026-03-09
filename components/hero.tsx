@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
-import { Calculator } from "lucide-react"
+import { Calculator, Wand2 } from "lucide-react"
 
 export function Hero() {
   return (
@@ -30,14 +30,22 @@ export function Hero() {
                 Calculadora de Preços
               </Link>
             </Button>
-            <Button
-              asChild
-              variant="outline"
-              size="lg"
-              className="border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white"
-            >
-              <Link href="#servicos">Conhecer Serviços</Link>
-            </Button>
+            <div className="relative">
+              <Button
+                asChild
+                variant="outline"
+                size="lg"
+                className="border-[#F5D000]/50 bg-transparent text-white hover:bg-[#F5D000]/10 hover:text-white"
+              >
+                <Link href="/criar-arte" className="flex items-center gap-2">
+                  <Wand2 className="h-5 w-5" />
+                  Crie sua arte do seu jeito
+                </Link>
+              </Button>
+              <span className="absolute -right-2 -top-2 rounded-full bg-green-500 px-2 py-0.5 text-xs font-bold text-white">
+                Gratis
+              </span>
+            </div>
           </div>
         </div>
       </div>
