@@ -8,7 +8,7 @@ const _geistMono = Geist_Mono({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: 'Cartões Rio Claro | Gráfica e Impressão de Alta Qualidade',
-  description: 'Cartões de visita, flyers, banners e materiais promocionais com acabamento impecável e tecnologia de ponta em Rio Claro.',
+  description: 'Cartões de visita, panfletos, banners e grande variedade de materiais gráficos com acabamento impecável em Rio Claro.',
   generator: 'v0.app',
   icons: {
     icon: [
