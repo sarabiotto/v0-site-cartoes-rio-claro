@@ -1,6 +1,6 @@
 import Image from "next/image"
 import Link from "next/link"
-import { MapPin, Phone, Mail, Clock, Facebook, Instagram } from "lucide-react"
+import { MapPin, Phone, Mail, Clock, Facebook, Instagram, MessageCircle } from "lucide-react"
 
 export function Footer() {
   return (
@@ -17,8 +17,7 @@ export function Footer() {
               className="h-12 w-auto brightness-0 invert"
             />
             <p className="text-sm leading-relaxed text-white/70">
-              Qualidade e tradição em serviços gráficos em Rio Claro. Sua marca
-              merece o melhor em impressão.
+              Cartões Rio Claro - Representação Gráfica. Atendimento 100% digital para Rio Claro e região.
             </p>
           </div>
 
@@ -28,7 +27,7 @@ export function Footer() {
             <ul className="space-y-2 text-sm text-white/70">
               <li>
                 <Link href="#servicos" className="transition-colors hover:text-white">
-                  Serviços
+                  Produtos
                 </Link>
               </li>
               <li>
@@ -37,8 +36,8 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="#orcamento" className="transition-colors hover:text-white">
-                  Orçamento
+                <Link href="/orcamento" className="transition-colors hover:text-white">
+                  Calculadora de Preços
                 </Link>
               </li>
             </ul>
@@ -51,25 +50,31 @@ export function Footer() {
               <li className="flex items-start gap-2">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#F5D000]" />
                 <span>
-                  Av. 2, nº 1234 - Centro
+                  Rio Claro - SP
                   <br />
-                  Rio Claro - SP, 13500-000
+                  Atendimento 100% Digital
                 </span>
-              </li>
-              <li className="flex items-center gap-2">
-                <Phone className="h-4 w-4 shrink-0 text-[#F5D000]" />
-                <span>(19) 3524-0000</span>
               </li>
               <li className="flex items-center gap-2">
                 <Mail className="h-4 w-4 shrink-0 text-[#F5D000]" />
                 <span>contato@cartoesrioclaro.com.br</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <MessageCircle className="h-4 w-4 shrink-0 text-[#F5D000]" />
+                <Link 
+                  href="https://wa.me/5519999999999" 
+                  target="_blank"
+                  className="transition-colors hover:text-white"
+                >
+                  Dúvidas Técnicas (WhatsApp)
+                </Link>
               </li>
             </ul>
           </div>
 
           {/* Hours & Social */}
           <div>
-            <h3 className="mb-4 font-semibold">Horário de Funcionamento</h3>
+            <h3 className="mb-4 font-semibold">Horário de Atendimento</h3>
             <ul className="mb-6 space-y-2 text-sm text-white/70">
               <li className="flex items-center gap-2">
                 <Clock className="h-4 w-4 shrink-0 text-[#F5D000]" />
@@ -100,7 +105,7 @@ export function Footer() {
 
         <div className="mt-12 border-t border-white/10 pt-8 text-center text-sm text-white/50">
           <p>
-            © {new Date().getFullYear()} Cartões Rio Claro. Todos os direitos
+            © {new Date().getFullYear()} Cartões Rio Claro - Representação Gráfica. Todos os direitos
             reservados.
           </p>
         </div>

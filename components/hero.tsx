@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
-import { ArrowRight } from "lucide-react"
+import { Calculator } from "lucide-react"
 
 export function Hero() {
   return (
@@ -17,8 +17,7 @@ export function Hero() {
             Impressão de Alta Qualidade em Rio Claro
           </h1>
           <p className="mb-8 text-pretty text-lg text-white/80 md:text-xl">
-            Cartões de visita, flyers e materiais promocionais com acabamento
-            impecável e tecnologia de ponta.
+            Representação gráfica 100% digital para Rio Claro e região. Cartões de visita, flyers e materiais promocionais com acabamento impecável.
           </p>
           <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
             <Button
@@ -26,9 +25,9 @@ export function Hero() {
               size="lg"
               className="bg-[#F5D000] text-[#1a2744] hover:bg-[#E5C200] font-semibold px-8"
             >
-              <Link href="#orcamento">
-                Solicitar Orçamento
-                <ArrowRight className="ml-2 h-4 w-4" />
+              <Link href="/orcamento" className="flex items-center gap-2">
+                <Calculator className="h-5 w-5" />
+                Calculadora de Preços
               </Link>
             </Button>
             <Button

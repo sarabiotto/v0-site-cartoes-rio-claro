@@ -15,23 +15,21 @@ export function Logistics() {
         </div>
 
         <div className="mx-auto grid max-w-4xl gap-6 md:grid-cols-2">
-          {/* Entrega VIP */}
+          {/* Entrega em Casa */}
           <Card className="relative overflow-hidden border-2 border-primary/20 bg-card transition-shadow hover:shadow-lg">
-            <div className="absolute right-0 top-0 rounded-bl-lg bg-primary px-3 py-1">
-              <span className="text-xs font-semibold text-primary-foreground">VIP</span>
-            </div>
             <CardContent className="flex flex-col items-center p-8 text-center">
               <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
                 <Truck className="h-8 w-8 text-primary" />
               </div>
-              <h3 className="mb-2 text-xl font-bold text-foreground">Entrega VIP</h3>
+              <h3 className="mb-2 text-xl font-bold text-foreground">Entrega em Casa</h3>
               <p className="mb-4 text-muted-foreground">
                 Receba seu material com conforto na porta de casa.
               </p>
-              <div className="rounded-lg bg-accent/30 px-4 py-2">
-                <span className="text-sm text-muted-foreground">Taxa única de apenas</span>
-                <p className="text-2xl font-bold text-primary">R$ 10,00</p>
-                <span className="text-xs text-muted-foreground">para toda a região</span>
+              <div className="rounded-lg bg-accent/30 px-4 py-3">
+                <span className="text-sm font-medium text-foreground">Frete sob consulta</span>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Solicite o cálculo para sua localização
+                </p>
               </div>
             </CardContent>
           </Card>
@@ -49,10 +47,11 @@ export function Logistics() {
               <p className="mb-4 text-muted-foreground">
                 Economize no frete! Escolha um de nossos pontos de retirada parceiros.
               </p>
-              <div className="rounded-lg bg-green-500/10 px-4 py-2">
-                <span className="text-sm text-muted-foreground">Você não paga</span>
-                <p className="text-2xl font-bold text-green-600">R$ 0,00</p>
-                <span className="text-xs text-muted-foreground">pela entrega</span>
+              <div className="rounded-lg bg-green-500/10 px-4 py-3">
+                <span className="text-sm font-medium text-green-700">Você não paga nada</span>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Retire no ponto parceiro mais próximo
+                </p>
               </div>
             </CardContent>
           </Card>
