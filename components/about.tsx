@@ -30,7 +30,7 @@ export function About() {
             <div className="flex flex-col items-center gap-2 rounded-lg bg-secondary p-6">
               <Monitor className="h-8 w-8 text-primary" />
               <span className="font-semibold text-foreground">Atendimento Online</span>
-              <span className="text-sm text-muted-foreground">Praticidade sem complicacao</span>
+              <span className="text-sm text-muted-foreground">Praticidade sem complicação</span>
             </div>
             <div className="flex flex-col items-center gap-2 rounded-lg bg-secondary p-6">
               <Users className="h-8 w-8 text-primary" />
