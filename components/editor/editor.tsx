@@ -7,12 +7,13 @@ import QRCode from "qrcode"
 import {
   AlignCenter, AlignLeft, AlignRight, ArrowDownToLine, ArrowUpToLine, Bold, Copy, Download, FileDown,
   Image as ImageIcon, Italic, LayoutTemplate, MessageCircle, MoveHorizontal, MoveVertical, PaintBucket,
-  Redo2, Shapes, Trash2, Type, Underline, Undo2, QrCode, Upload, AlertTriangle, Pencil,
+  Redo2, Shapes, Trash2, Type, Underline, Undo2, QrCode, Upload, AlertTriangle, Pencil, ChevronDown, Lightbulb, ClipboardCopy, Search,
 } from "lucide-react"
 import {
-  CORES, FONTES, FORMATOS, GOOGLE_FONTS_URL, ICONES, MARGEM_MM, MODELOS, iconeSvg, mmParaPx,
-  type El, type FormatoId, type Lado, type Modelo,
+  COMBOS, CORES, FORMAS, FORMATOS, GOOGLE_FONTS_URL, GRUPOS_FONTES, GRUPOS_ICONES, ICONES, MARGEM_MM, MODELOS, PATHS,
+  iconeSvg, mmParaPx, type El, type FormatoId, type Lado, type Modelo,
 } from "./modelos"
+import { PROMPT_FUNDO } from "./prompt-fundo"
 import { linkWhatsApp } from "@/lib/produtos"
 
 type Aba = "modelos" | "texto" | "elementos" | "imagens" | "fundo"
@@ -83,35 +84,78 @@ function pintarIcone(o: fabric.FabricObject, cor: string) {
   o.set("dirty", true)
 }
 
-async function construir(el: El, W: number, H: number): Promise<fabric.FabricObject> {
+function degrade(cores: [string, string], dir: "v" | "h" | "d" = "v") {
+  const coords = dir === "h" ? { x1: 0, y1: 0, x2: 1, y2: 0 } : dir === "d" ? { x1: 0, y1: 0, x2: 1, y2: 1 } : { x1: 0, y1: 0, x2: 0, y2: 1 }
+  return new fabric.Gradient({
+    type: "linear", gradientUnits: "percentage", coords,
+    colorStops: [{ offset: 0, color: cores[0] }, { offset: 1, color: cores[1] }],
+  })
+}
+
+function pontosEstrela(r: number, n: number, interno: number) {
+  return Array.from({ length: n * 2 }, (_, i) => {
+    const raio = i % 2 === 0 ? r : r * interno
+    const a = (Math.PI / n) * i - Math.PI / 2
+    return { x: raio * Math.cos(a), y: raio * Math.sin(a) }
+  })
+}
+
+function caminho(d: keyof typeof PATHS, w: number, h: number, props: Partial<fabric.FabricObject> = {}) {
+  const p = new fabric.Path(PATHS[d], props as fabric.TOptions<fabric.PathProps>)
+  p.set({ scaleX: w / p.width, scaleY: h / p.height })
+  return p
+}
+
+async function construir(el: El, W: number, H: number, tinta = "#111111"): Promise<fabric.FabricObject> {
   const X = (p: number) => (p / 100) * W
   const Y = (p: number) => (p / 100) * H
+  const c = (v?: string) => (v === "@ink" ? tinta : v)
+  const tracejado = (sw: number) => [sw * 3, sw * 2]
   switch (el.t) {
     case "text":
       return new fabric.Textbox(el.text, {
-        left: X(el.x), top: Y(el.y), width: X(el.w), fontSize: Y(el.size), fontFamily: el.font, fill: el.color,
+        left: X(el.x), top: Y(el.y), width: X(el.w), fontSize: Y(el.size), fontFamily: el.font, fill: c(el.color),
         fontWeight: el.bold ? "bold" : "normal", fontStyle: el.italic ? "italic" : "normal",
         textAlign: el.align ?? "left", lineHeight: el.lh ?? 1.16, charSpacing: el.cs ?? 0,
       })
     case "rect":
       return new fabric.Rect({
-        left: X(el.x), top: Y(el.y), width: X(el.w), height: Y(el.h), fill: el.fill, rx: Y(el.rx ?? 0), ry: Y(el.rx ?? 0),
-        stroke: el.stroke, strokeWidth: el.stroke ? Y(el.sw ?? 0.5) : 0, opacity: el.opacity ?? 1,
+        left: X(el.x), top: Y(el.y), width: X(el.w), height: Y(el.h), fill: el.grad ? degrade(el.grad, el.gdir) : c(el.fill),
+        rx: Y(el.rx ?? 0), ry: Y(el.rx ?? 0), stroke: c(el.stroke), strokeWidth: el.stroke ? Y(el.sw ?? 0.5) : 0, opacity: el.opacity ?? 1,
+        strokeDashArray: el.dash ? tracejado(Y(el.sw ?? 0.5)) : undefined,
       })
     case "circle": {
-      const c = new fabric.Circle({
-        left: X(el.x), top: Y(el.y), radius: Y(el.r), originX: "center", originY: "center", fill: el.fill,
-        stroke: el.stroke, strokeWidth: el.stroke ? Y(el.sw ?? 0.5) : 0, opacity: el.opacity ?? 1,
+      const circ = new fabric.Circle({
+        left: X(el.x), top: Y(el.y), radius: Y(el.r), originX: "center", originY: "center", fill: el.grad ? degrade(el.grad) : c(el.fill),
+        stroke: c(el.stroke), strokeWidth: el.stroke ? Y(el.sw ?? 0.5) : 0, opacity: el.opacity ?? 1,
+        strokeDashArray: el.dash ? tracejado(Y(el.sw ?? 0.5)) : undefined,
       })
-      ajustarControles(c)
-      return c
+      ajustarControles(circ)
+      return circ
     }
     case "line":
-      return new fabric.Line([X(el.x1), Y(el.y1), X(el.x2), Y(el.y2)], { stroke: el.stroke, strokeWidth: Y(el.sw) })
+      return new fabric.Line([X(el.x1), Y(el.y1), X(el.x2), Y(el.y2)], {
+        stroke: c(el.stroke), strokeWidth: Y(el.sw), strokeDashArray: el.dash ? tracejado(Y(el.sw)) : undefined,
+      })
     case "icon": {
-      const ic = await criarIcone(el.icon, el.color, Y(el.size))
-      ic.set({ left: X(el.x), top: Y(el.y) })
+      const ic = await criarIcone(el.icon, c(el.color)!, Y(el.size))
+      ic.set({ left: X(el.x), top: Y(el.y), opacity: el.opacity ?? 1 })
       return ic
+    }
+    case "poly":
+      return new fabric.Polygon(el.pts.map(([x, y]) => ({ x: X(x), y: Y(y) })), { fill: c(el.fill), opacity: el.opacity ?? 1 })
+    case "path": {
+      const p = caminho(el.d, X(el.w), Y(el.h), {
+        fill: el.grad ? degrade(el.grad) : c(el.fill), opacity: el.opacity ?? 1, flipX: !!el.flipX, flipY: !!el.flipY,
+      })
+      p.set({ left: X(el.x), top: Y(el.y) })
+      return p
+    }
+    case "burst": {
+      const b = new fabric.Polygon(pontosEstrela(Y(el.r), el.n ?? 16, el.inner ?? 0.82), { fill: c(el.fill), opacity: el.opacity ?? 1 })
+      b.setPositionByOrigin(new fabric.Point(X(el.x), Y(el.y)), "center", "center")
+      ajustarControles(b)
+      return b
     }
   }
 }
@@ -129,6 +173,83 @@ function vazia(json: string | null) {
   } catch {
     return true
   }
+}
+
+// ---------- seletor de fonte com prévia ----------
+function SeletorFonte({ valor, aoEscolher }: { valor: string; aoEscolher: (f: string) => void }) {
+  const [aberto, setAberto] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!aberto) return
+    const fora = (e: MouseEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setAberto(false)
+    }
+    document.addEventListener("mousedown", fora)
+    return () => document.removeEventListener("mousedown", fora)
+  }, [aberto])
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onClick={() => setAberto(!aberto)}
+        aria-label="Fonte"
+        aria-expanded={aberto}
+        className="inline-flex h-9 w-44 items-center justify-between gap-1 rounded-md border bg-white px-2 text-left text-sm text-[#1a2744] hover:bg-slate-50"
+      >
+        <span className="truncate text-base" style={{ fontFamily: `"${valor}"` }}>{valor}</span>
+        <ChevronDown className="h-4 w-4 shrink-0 text-slate-400" />
+      </button>
+      {aberto && (
+        <div className="absolute left-0 top-10 z-30 max-h-80 w-64 overflow-y-auto rounded-lg border bg-white p-1 shadow-xl" role="listbox">
+          {GRUPOS_FONTES.map((g) => (
+            <div key={g.nome}>
+              <p className="px-2 pb-1 pt-2 text-xs font-semibold text-slate-400">{g.nome}</p>
+              {g.fontes.map((f) => (
+                <button
+                  key={f}
+                  type="button"
+                  role="option"
+                  aria-selected={f === valor}
+                  onClick={() => {
+                    aoEscolher(f)
+                    setAberto(false)
+                  }}
+                  className={`block w-full rounded px-2 py-1.5 text-left text-lg text-[#1a2744] hover:bg-slate-100 ${f === valor ? "bg-[#F5D000]/30" : ""}`}
+                  style={{ fontFamily: `"${f}"` }}
+                >
+                  {f}
+                </button>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+// prévias das formas (viewBox 0 0 40 30)
+const PREV_FORMAS: Record<string, string> = {
+  ret: '<rect x="4" y="6" width="32" height="18"/>',
+  arred: '<rect x="4" y="6" width="32" height="18" rx="5"/>',
+  circ: '<circle cx="20" cy="15" r="11"/>',
+  anel: '<circle cx="20" cy="15" r="10" fill="none" stroke-width="3"/>',
+  tri: '<path d="M20 3 L34 27 H6 Z"/>',
+  losango: '<path d="M20 2 L32 15 L20 28 L8 15 Z"/>',
+  hexagono: '<path d="M13 4 H27 L34 15 L27 26 H13 L6 15 Z"/>',
+  estrela: '<path d="M20 2 L23.5 11 L33 11.5 L25.5 17.5 L28 27 L20 21.5 L12 27 L14.5 17.5 L7 11.5 L16.5 11 Z"/>',
+  selo: '<path d="M20 2 L22.4 6.6 L27.3 4.9 L27.6 10.1 L32.8 10.6 L30.7 15 L34 19 L29.1 20.7 L29.4 25.9 L24.3 25 L22 29.6 L20 28 L18 29.6 L15.7 25 L10.6 25.9 L10.9 20.7 L6 19 L9.3 15 L7.2 10.6 L12.4 10.1 L12.7 4.9 L17.6 6.6 Z"/>',
+  coracao: '<path d="M20 27 C10 20 5 15 5 10 C5 6 8 3 12 3 C15 3 18 5 20 8 C22 5 25 3 28 3 C32 3 35 6 35 10 C35 15 30 20 20 27 Z"/>',
+  seta: '<path d="M4 12 H24 V6 L36 15 L24 24 V18 H4 Z"/>',
+  etiqueta: '<path d="M4 7 H27 L36 15 L27 23 H4 Z"/>',
+  faixa: '<path d="M3 8 H37 L33 15 L37 22 H3 L7 15 Z"/>',
+  balao: '<path d="M6 4 H34 A3 3 0 0 1 37 7 V19 A3 3 0 0 1 34 22 H17 L10 28 L12 22 H6 A3 3 0 0 1 3 19 V7 A3 3 0 0 1 6 4 Z"/>',
+  onda: '<path d="M2 16 C8 8 15 8 20 15 C25 22 32 22 38 13 V28 H2 Z"/>',
+  mancha: '<path d="M22 3 C31 4 37 11 35 18 C33 25 25 29 17 27 C9 25 3 19 5 12 C7 6 14 2 22 3 Z"/>',
+  borda: '<rect x="5" y="6" width="30" height="18" fill="none" stroke-width="2"/>',
+  linha: '<line x1="4" y1="15" x2="36" y2="15" stroke-width="2.5"/>',
+  tracejada: '<line x1="4" y1="15" x2="36" y2="15" stroke-width="2.5" stroke-dasharray="5 3"/>',
+  degrade: '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F5D000"/><stop offset="1" stop-color="#f97316"/></linearGradient></defs><rect x="4" y="6" width="32" height="18" fill="url(#g)"/>',
 }
 
 // ---------- componente ----------
@@ -341,7 +462,7 @@ export default function Editor() {
     ;(async () => {
       const W = mmParaPx(fmt.mmW)
       const H = mmParaPx(fmt.mmH)
-      await carregarFontes(FONTES)
+      await carregarFontes(MODELOS.filter((x) => x.tipo === fmt.tipo).flatMap((m) => m.els.flatMap((e) => (e.t === "text" ? [e.font] : []))))
       const el = document.createElement("canvas")
       const sc = new fabric.StaticCanvas(el, { width: W, height: H })
       const novas: Record<string, string> = {}
@@ -453,21 +574,64 @@ export default function Editor() {
     const { W, H } = dims.current
     const s = Math.min(W, H) * 0.3
     const cor = "#F5D000"
+    const ink = corContraste()
     let o: fabric.FabricObject
-    if (tipo === "ret") o = new fabric.Rect({ width: s * 1.4, height: s, fill: cor })
-    else if (tipo === "arred") o = new fabric.Rect({ width: s * 1.4, height: s, fill: cor, rx: s * 0.15, ry: s * 0.15 })
-    else if (tipo === "circ") o = new fabric.Circle({ radius: s / 2, fill: cor })
-    else if (tipo === "tri") o = new fabric.Triangle({ width: s, height: s, fill: cor })
-    else if (tipo === "estrela") {
-      const pts = Array.from({ length: 10 }, (_, i) => {
-        const r = i % 2 === 0 ? s / 2 : s / 4.4
-        const a = (Math.PI / 5) * i - Math.PI / 2
-        return { x: r * Math.cos(a), y: r * Math.sin(a) }
-      })
-      o = new fabric.Polygon(pts, { fill: cor })
-    } else if (tipo === "borda") o = new fabric.Rect({ width: s * 1.4, height: s, fill: "transparent", stroke: corContraste(), strokeWidth: s * 0.03 })
-    else o = new fabric.Line([0, 0, s * 1.4, 0], { stroke: corContraste(), strokeWidth: Math.max(4, s * 0.025) })
-    adicionar(o)
+    let centro = true
+    const poli = (pts: [number, number][]) => new fabric.Polygon(pts.map(([x, y]) => ({ x: x * s, y: y * s })), { fill: cor })
+    switch (tipo) {
+      case "ret": o = new fabric.Rect({ width: s * 1.4, height: s, fill: cor }); break
+      case "arred": o = new fabric.Rect({ width: s * 1.4, height: s, fill: cor, rx: s * 0.15, ry: s * 0.15 }); break
+      case "circ": o = new fabric.Circle({ radius: s / 2, fill: cor }); break
+      case "anel": o = new fabric.Circle({ radius: s / 2, fill: "transparent", stroke: cor, strokeWidth: s * 0.08 }); break
+      case "tri": o = new fabric.Triangle({ width: s, height: s, fill: cor }); break
+      case "losango": o = poli([[0.5, 0], [1, 0.6], [0.5, 1.2], [0, 0.6]]); break
+      case "hexagono": o = poli([[0.25, 0], [0.75, 0], [1, 0.5], [0.75, 1], [0.25, 1], [0, 0.5]]); break
+      case "estrela": o = new fabric.Polygon(pontosEstrela(s / 2, 5, 0.45), { fill: cor }); break
+      case "selo": o = new fabric.Polygon(pontosEstrela(s / 2, 18, 0.82), { fill: cor }); break
+      case "coracao": o = caminho("coracao", s, s * 0.9, { fill: "#e11d48" }); break
+      case "seta": o = caminho("seta", s * 1.4, s * 0.7, { fill: cor }); break
+      case "etiqueta": o = caminho("etiqueta", s * 1.5, s * 0.75, { fill: "#dc2626" }); break
+      case "faixa": o = caminho("faixa", s * 2, s * 0.5, { fill: "#dc2626" }); break
+      case "balao": o = caminho("balao", s * 1.4, s, { fill: "#ffffff", stroke: "#111111", strokeWidth: 4 }); break
+      case "mancha": o = caminho("mancha", s * 1.3, s * 1.1, { fill: cor, opacity: 0.8 }); break
+      case "onda":
+        o = caminho("onda", W, H * 0.35, { fill: cor })
+        o.set({ left: 0, top: H * 0.65 })
+        centro = false
+        break
+      case "degrade": o = new fabric.Rect({ width: s * 1.4, height: s, fill: degrade(["#F5D000", "#f97316"], "d") }); break
+      case "borda": o = new fabric.Rect({ width: s * 1.4, height: s, fill: "transparent", stroke: ink, strokeWidth: s * 0.03 }); break
+      case "tracejada": {
+        const sw = Math.max(4, s * 0.025)
+        o = new fabric.Line([0, 0, s * 1.4, 0], { stroke: ink, strokeWidth: sw, strokeDashArray: [sw * 3, sw * 2] })
+        break
+      }
+      default: o = new fabric.Line([0, 0, s * 1.4, 0], { stroke: ink, strokeWidth: Math.max(4, s * 0.025) })
+    }
+    adicionar(o, centro)
+  }
+
+  const adicionarCombo = async (els: El[]) => {
+    const c = fc.current!
+    const { W, H } = dims.current
+    const bh = Math.min(H * 0.6, W * 0.4)
+    const bw = bh * 2
+    const ox = (W - bw) / 2
+    const oy = (H - bh) / 2
+    await carregarFontes(els.flatMap((e) => (e.t === "text" ? [e.font] : [])))
+    const objs: fabric.FabricObject[] = []
+    for (const el of els) {
+      const o = await construir(el, bw, bh, corContraste())
+      o.set({ left: o.left + ox, top: o.top + oy })
+      if (ehTexto(o)) o.initDimensions()
+      ajustarControles(o)
+      o.setCoords()
+      c.add(o)
+      objs.push(o)
+    }
+    c.setActiveObject(objs.length === 1 ? objs[0] : new fabric.ActiveSelection(objs, { canvas: c }))
+    c.requestRenderAll()
+    registrar()
   }
 
   const adicionarIcone = async (id: string) => {
@@ -500,6 +664,65 @@ export default function Editor() {
     }
     leitor.readAsDataURL(arquivo)
   }
+
+  const lerImagem = (arquivo: File) =>
+    new Promise<string>((ok) => {
+      const leitor = new FileReader()
+      leitor.onload = () => {
+        const img = new Image()
+        img.onload = () => {
+          const max = 2400
+          const esc = Math.min(1, max / Math.max(img.width, img.height))
+          const cv = document.createElement("canvas")
+          cv.width = Math.round(img.width * esc)
+          cv.height = Math.round(img.height * esc)
+          cv.getContext("2d")!.drawImage(img, 0, 0, cv.width, cv.height)
+          ok(cv.toDataURL(arquivo.type === "image/png" ? "image/png" : "image/jpeg", 0.92))
+        }
+        img.src = String(leitor.result)
+      }
+      leitor.readAsDataURL(arquivo)
+    })
+
+  const enviarFundo = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const arquivo = e.target.files?.[0]
+    e.target.value = ""
+    if (!arquivo) return
+    const c = fc.current!
+    const { W, H } = dims.current
+    const img = await fabric.FabricImage.fromURL(await lerImagem(arquivo))
+    const esc = Math.max(W / img.width, H / img.height)
+    img.set({ scaleX: esc, scaleY: esc, name: "fundo" } as Partial<fabric.FabricObject>)
+    img.setPositionByOrigin(new fabric.Point(W / 2, H / 2), "center", "center")
+    ajustarControles(img)
+    c.add(img)
+    c.sendObjectToBack(img)
+    c.setActiveObject(img)
+    img.setCoords()
+    c.requestRenderAll()
+    registrar()
+  }
+
+  const [copiado, setCopiado] = useState(false)
+  const promptRef = useRef<HTMLTextAreaElement>(null)
+  const copiarPrompt = async () => {
+    try {
+      await navigator.clipboard.writeText(PROMPT_FUNDO)
+    } catch {
+      const t = promptRef.current
+      if (t) {
+        t.focus()
+        t.select()
+        try {
+          document.execCommand("copy")
+        } catch {}
+      }
+    }
+    setCopiado(true)
+    setTimeout(() => setCopiado(false), 2500)
+  }
+
+  const [buscaIcone, setBuscaIcone] = useState("")
 
   const adicionarQR = async () => {
     if (!qrTexto.trim()) return
@@ -762,7 +985,7 @@ export default function Editor() {
           {aba === "modelos" && (
             <div className="space-y-3">
               <p className="text-sm font-semibold text-[#1a2744]">Modelos para a {lado}</p>
-              <div className={`grid gap-3 ${fmt.tipo === "cartao" ? "grid-cols-1" : "grid-cols-2"}`}>
+              <div className="grid grid-cols-2 gap-x-3 gap-y-2">
                 {MODELOS.filter((m) => m.tipo === fmt.tipo && m.lado === lado).map((m) => (
                   <button key={m.id} onClick={() => aplicarModelo(m)} className="group text-left">
                     <div className="overflow-hidden rounded-md border shadow-sm transition group-hover:ring-2 group-hover:ring-[#F5D000]">
@@ -790,6 +1013,14 @@ export default function Editor() {
               <button onClick={() => adicionarTexto("titulo")} className="w-full rounded-md border px-3 py-3 text-left text-xl font-bold hover:bg-slate-50">Título</button>
               <button onClick={() => adicionarTexto("subtitulo")} className="w-full rounded-md border px-3 py-2.5 text-left text-base hover:bg-slate-50">Subtítulo</button>
               <button onClick={() => adicionarTexto("corpo")} className="w-full rounded-md border px-3 py-2 text-left text-sm hover:bg-slate-50">Texto comum</button>
+              <p className="pt-4 text-sm font-semibold text-[#1a2744]">Combinações prontas</p>
+              <div className="grid grid-cols-2 gap-2">
+                {COMBOS.map((cb) => (
+                  <button key={cb.id} onClick={() => adicionarCombo(cb.els)} className="flex h-16 items-center justify-center rounded-md border bg-slate-50 px-2 text-center text-xs font-medium text-[#1a2744] hover:border-[#1a2744]/40 hover:bg-white">
+                    {cb.nome}
+                  </button>
+                ))}
+              </div>
               <p className="pt-2 text-xs text-slate-500">Clique duas vezes num texto para editar. Use a barra acima da arte para trocar fonte, tamanho e cor.</p>
             </div>
           )}
@@ -799,30 +1030,38 @@ export default function Editor() {
               <div>
                 <p className="mb-2 text-sm font-semibold text-[#1a2744]">Formas</p>
                 <div className="grid grid-cols-4 gap-2">
-                  {[
-                    ["ret", <div key="r" className="h-6 w-8 bg-[#1a2744]" />],
-                    ["arred", <div key="a" className="h-6 w-8 rounded-md bg-[#1a2744]" />],
-                    ["circ", <div key="c" className="h-7 w-7 rounded-full bg-[#1a2744]" />],
-                    ["tri", <div key="t" className="h-0 w-0 border-x-[14px] border-b-[24px] border-x-transparent border-b-[#1a2744]" />],
-                    ["estrela", <span key="e" className="text-2xl leading-none text-[#1a2744]">★</span>],
-                    ["borda", <div key="b" className="h-6 w-8 border-2 border-[#1a2744]" />],
-                    ["linha", <div key="l" className="h-0.5 w-8 bg-[#1a2744]" />],
-                  ].map(([id, prev]) => (
-                    <button key={id as string} onClick={() => adicionarForma(id as string)} className="flex h-14 items-center justify-center rounded-md border hover:bg-slate-50" aria-label={`Adicionar ${id}`}>
-                      {prev}
+                  {FORMAS.map((f) => (
+                    <button key={f.id} onClick={() => adicionarForma(f.id)} title={f.nome} aria-label={f.nome} className="flex h-12 items-center justify-center rounded-md border hover:bg-slate-50">
+                      <svg viewBox="0 0 40 30" className="h-7 w-9" fill="#1a2744" stroke="#1a2744" dangerouslySetInnerHTML={{ __html: PREV_FORMAS[f.id] ?? "" }} />
                     </button>
                   ))}
                 </div>
               </div>
               <div>
                 <p className="mb-2 text-sm font-semibold text-[#1a2744]">Ícones</p>
-                <div className="grid grid-cols-4 gap-2">
-                  {Object.entries(ICONES).map(([id, ic]) => (
-                    <button key={id} onClick={() => adicionarIcone(id)} title={ic.nome} aria-label={ic.nome} className="flex h-14 items-center justify-center rounded-md border hover:bg-slate-50">
-                      <span className="h-6 w-6" dangerouslySetInnerHTML={{ __html: iconeSvg(id, "#1a2744") }} />
-                    </button>
-                  ))}
-                </div>
+                <label className="relative mb-2 block">
+                  <Search className="pointer-events-none absolute left-2 top-2.5 h-4 w-4 text-slate-400" />
+                  <input value={buscaIcone} onChange={(e) => setBuscaIcone(e.target.value)} placeholder="Buscar: carro, pet, café…" className="h-9 w-full rounded-md border pl-8 pr-2 text-sm" />
+                </label>
+                {GRUPOS_ICONES.map((g) => {
+                  const termo = buscaIcone.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+                  const lista = Object.entries(ICONES).filter(
+                    ([, ic]) => ic.grupo === g && (!termo || ic.nome.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(termo)),
+                  )
+                  if (!lista.length) return null
+                  return (
+                    <div key={g} className="mb-3">
+                      <p className="mb-1.5 text-xs text-slate-500">{g}</p>
+                      <div className="grid grid-cols-5 gap-1.5">
+                        {lista.map(([id, ic]) => (
+                          <button key={id} onClick={() => adicionarIcone(id)} title={ic.nome} aria-label={ic.nome} className="flex h-11 items-center justify-center rounded-md border hover:bg-slate-50">
+                            <span className="h-5 w-5" dangerouslySetInnerHTML={{ __html: iconeSvg(id, "#1a2744") }} />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )
+                })}
               </div>
             </div>
           )}
@@ -830,8 +1069,43 @@ export default function Editor() {
           {aba === "imagens" && (
             <div className="space-y-5">
               <div>
-                <p className="mb-2 text-sm font-semibold text-[#1a2744]">Logo ou foto</p>
+                <p className="mb-2 text-sm font-semibold text-[#1a2744]">Imagem de fundo</p>
                 <label className={`${btn} w-full cursor-pointer py-6`}>
+                  <Upload className="h-4 w-4" /> Enviar imagem de fundo
+                  <input type="file" accept="image/png,image/jpeg,image/webp" onChange={enviarFundo} className="sr-only" />
+                </label>
+                <p className="mt-2 text-xs text-slate-500">Ela cobre a arte inteira e fica atrás dos textos.</p>
+              </div>
+
+              <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs leading-relaxed text-amber-950">
+                <p className="mb-1 flex items-center gap-1.5 font-semibold"><Lightbulb className="h-4 w-4" /> Sugestão</p>
+                Se não tiver imagens, crie sua imagem <strong>sem texto</strong>, como fundo (&ldquo;background&rdquo;), na sua IA preferida, no tamanho{" "}
+                <strong>9 x 5 cm</strong> para cartões, ou <strong>10 x 14 cm</strong> ou <strong>14 x 20 cm</strong> para folhetos.
+                <span className="mt-1 block">
+                  Esta arte: <strong>{fmt.medida}</strong> ({fmt.mmW > fmt.mmH ? "horizontal" : "vertical"}). Depois, envie a imagem no botão acima.
+                </span>
+              </div>
+
+              <div>
+                <p className="mb-2 text-sm font-semibold text-[#1a2744]">Se preferir, copie o prompt para a criação de fundos de imagens:</p>
+                <textarea
+                  ref={promptRef}
+                  readOnly
+                  value={PROMPT_FUNDO}
+                  rows={7}
+                  onFocus={(e) => e.currentTarget.select()}
+                  className="w-full resize-y rounded-md border bg-slate-50 p-2 font-mono text-[11px] leading-snug text-slate-700"
+                  aria-label="Prompt para criação de fundos"
+                />
+                <button onClick={copiarPrompt} className={`${botao(copiado)} mt-2 w-full`}>
+                  <ClipboardCopy className="h-4 w-4" /> {copiado ? "Prompt copiado!" : "Copiar prompt"}
+                </button>
+                <p className="mt-2 text-xs text-slate-500">Cole na IA de imagens (ChatGPT, Gemini, etc.) e preencha os campos entre colchetes.</p>
+              </div>
+
+              <div>
+                <p className="mb-2 text-sm font-semibold text-[#1a2744]">Logo ou foto</p>
+                <label className={`${btn} w-full cursor-pointer py-4`}>
                   <Upload className="h-4 w-4" /> Enviar imagem
                   <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={enviarImagem} className="sr-only" />
                 </label>
@@ -874,11 +1148,7 @@ export default function Editor() {
             {o && ehTexto(ativo) && (
               <>
                 <button onClick={editarTexto} className={btn} title="Editar texto"><Pencil className="h-4 w-4" /></button>
-                <select value={ativo.fontFamily} onChange={(e) => definir({ fontFamily: e.target.value })} className="h-9 rounded-md border px-2 text-sm" aria-label="Fonte">
-                  {FONTES.map((f) => (
-                    <option key={f} value={f} style={{ fontFamily: f }}>{f}</option>
-                  ))}
-                </select>
+                <SeletorFonte valor={ativo.fontFamily} aoEscolher={(f) => definir({ fontFamily: f })} />
                 <input
                   type="number" min={4} max={200} step={0.5} value={tamanhoPt}
                   onChange={(e) => { const pt = Number(e.target.value); if (pt > 0) definir({ fontSize: ptParaPx(pt) / ativo.scaleY }) }}
