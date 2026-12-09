@@ -27,12 +27,12 @@ export function Footer() {
             <h3 className="mb-4 font-semibold">Links Rápidos</h3>
             <ul className="space-y-2 text-sm text-white/70">
               <li>
-                <Link href="#servicos" className="transition-colors hover:text-white">
+                <Link href="/#servicos" className="transition-colors hover:text-white">
                   Produtos
                 </Link>
               </li>
               <li>
-                <Link href="#sobre" className="transition-colors hover:text-white">
+                <Link href="/#sobre" className="transition-colors hover:text-white">
                   Sobre Nós
                 </Link>
               </li>

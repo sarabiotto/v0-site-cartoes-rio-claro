@@ -7,9 +7,9 @@ import { Menu, X, Truck, Calculator } from "lucide-react"
 import { useState } from "react"
 
 const navLinks = [
-  { href: "#servicos", label: "Serviços" },
-  { href: "#sobre", label: "Sobre" },
-  { href: "#localizacao", label: "Localização" },
+  { href: "/#servicos", label: "Serviços" },
+  { href: "/#sobre", label: "Sobre" },
+  { href: "/#localizacao", label: "Localização" },
 ]
 
 export function Header() {

@@ -19,13 +19,13 @@ export function CreateArt() {
             <div className="flex-1">
               <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-[#1a2744] px-4 py-1.5 text-xs font-bold uppercase tracking-wide text-[#F5D000]">
                 <Sparkles className="h-3.5 w-3.5" />
-                Novidade • Ferramenta de IA
+                Novidade • Editor online
               </div>
               <h2 className="text-balance text-2xl font-black leading-tight tracking-tight text-[#1a2744] md:text-3xl lg:text-4xl">
                 Crie a arte você mesmo, do seu jeito!
               </h2>
               <p className="mt-2 max-w-xl text-pretty text-sm font-medium text-[#1a2744]/80 md:text-base">
-                Não dependa de ninguém. Com nossa ferramenta de IA, você cria cartões e panfletos incríveis em
+                Não dependa de ninguém. Com nosso editor online, você cria cartões e panfletos incríveis em
                 minutos. Rápido, fácil e profissional.
               </p>
             </div>
