@@ -6,7 +6,7 @@ import { ArrowLeft, Calculator, MessageCircle, AlertTriangle } from "lucide-reac
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { Button } from "@/components/ui/button"
-import { produtos, formatarReais, linkWhatsApp, PRECOS_CONFIRMADOS } from "@/lib/produtos"
+import { produtos, condicoes, formatarReais, linkWhatsApp, PRECOS_CONFIRMADOS } from "@/lib/produtos"
 
 export default function OrcamentoPage() {
   const [produtoId, setProdutoId] = useState(produtos[0].id)
@@ -32,7 +32,7 @@ export default function OrcamentoPage() {
     if (!qs.includes(qtd)) setQuantidade(qs[0])
   }
 
-  const mensagem = `Olá! Quero fazer um pedido pelo site.\n\nProduto: ${produto.nome}\nOpção: ${opcao.label}\nQuantidade: ${qtd.toLocaleString("pt-BR")}\nValor estimado: ${formatarReais(total)}\n\nPode confirmar o valor e o prazo?`
+  const mensagem = `Olá! Quero fazer um pedido pelo site.\n\nProduto: ${produto.nome}\nOpção: ${opcao.label}\nQuantidade: ${qtd.toLocaleString("pt-BR")}\nPrazo: ${produto.prazo}\nValor estimado: ${formatarReais(total)}\n\nPode confirmar o valor e o prazo?`
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -46,7 +46,7 @@ export default function OrcamentoPage() {
             <Calculator className="h-8 w-8" /> Calculadora de Preços
           </h1>
           <p className="mb-8 text-foreground/70">
-            Escolha o produto e a quantidade para ver o valor estimado. Frete calculado no fechamento do pedido.
+            Escolha o produto e a quantidade para ver o valor estimado. Valores para pagamento à vista.
           </p>
 
           {!PRECOS_CONFIRMADOS && (
@@ -59,7 +59,7 @@ export default function OrcamentoPage() {
           <div className="space-y-6 rounded-2xl border bg-card p-5 shadow-sm md:p-8">
             <fieldset>
               <legend className="mb-3 text-sm font-semibold text-[#1a2744]">1. Produto</legend>
-              <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3">
                 {produtos.map((p) => (
                   <button
                     key={p.id}
@@ -122,9 +122,10 @@ export default function OrcamentoPage() {
               <p className="text-sm text-white/70">Valor estimado</p>
               <p className="text-4xl font-bold text-[#F5D000]">{formatarReais(total)}</p>
               <p className="mt-1 text-xs text-white/60">
-                {formatarReais(total / qtd)} por unidade · frete não incluso
+                {formatarReais(total / qtd)} por unidade · prazo {produto.prazo} · arte não inclusa
               </p>
             </div>
+            {produto.nota && <p className="text-sm text-foreground/70">{produto.nota}</p>}
 
             <Button
               asChild
@@ -141,6 +142,15 @@ export default function OrcamentoPage() {
                 Crie a sua aqui
               </Link>
             </p>
+          </div>
+
+          <div className="mt-6 rounded-xl border bg-card p-5 text-sm text-foreground/70">
+            <h2 className="mb-2 font-semibold text-[#1a2744]">Informações importantes</h2>
+            <ul className="list-disc space-y-1 pl-5">
+              {condicoes.map((c) => (
+                <li key={c}>{c}</li>
+              ))}
+            </ul>
           </div>
         </div>
       </main>
