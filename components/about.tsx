@@ -20,8 +20,8 @@ export function About() {
             </p>
             <p>
               Nossa missão é simplificar sua experiência: você nos envia o projeto, nós cuidamos de todo o
-              processo junto às gráficas parceiras e entregamos o material pronto na sua porta ou em um
-              ponto de retirada conveniente.
+              processo junto às gráficas parceiras e o material pronto fica à sua espera para retirada
+              no nosso local de trabalho, em horário comercial, ou chega até você com entrega sob consulta.
             </p>
           </div>
 

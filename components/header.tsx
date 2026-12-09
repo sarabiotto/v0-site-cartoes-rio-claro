@@ -21,7 +21,7 @@ export function Header() {
       <div className="w-full bg-primary py-2 text-center text-sm text-primary-foreground">
         <div className="container mx-auto flex items-center justify-center gap-2 px-4">
           <Truck className="h-4 w-4" />
-          Entrega sob consulta: fale com a gente pelo WhatsApp para saber valor e disponibilidade.
+          Retirada grátis no nosso local em horário comercial · Entrega sob consulta pelo WhatsApp.
         </div>
       </div>
       <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80">

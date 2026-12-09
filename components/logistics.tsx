@@ -10,7 +10,7 @@ export function Logistics() {
             Logística Conveniente
           </h2>
           <p className="mx-auto mt-3 max-w-2xl text-muted-foreground">
-            Escolha a opção que melhor se adapta às suas necessidades
+            Retire no nosso local ou combine a entrega
           </p>
         </div>
 
@@ -43,14 +43,14 @@ export function Logistics() {
               <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-500/10">
                 <MapPin className="h-8 w-8 text-green-600" />
               </div>
-              <h3 className="mb-2 text-xl font-bold text-foreground">Retirada Grátis</h3>
+              <h3 className="mb-2 text-xl font-bold text-foreground">Retirada no Local</h3>
               <p className="mb-4 text-muted-foreground">
-                Economize no frete! Escolha um de nossos pontos de retirada parceiros.
+                Economize no frete! Retire seu material diretamente no nosso local de trabalho.
               </p>
               <div className="rounded-lg bg-green-500/10 px-4 py-3">
                 <span className="text-sm font-medium text-green-700">Você não paga nada</span>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Retire no ponto parceiro mais próximo
+                  Segunda a sexta, das 8h às 18h
                 </p>
               </div>
             </CardContent>
@@ -59,7 +59,7 @@ export function Logistics() {
 
         {/* Nota de rodapé */}
         <p className="mx-auto mt-8 max-w-2xl text-center text-sm text-muted-foreground">
-          * Verifique a disponibilidade de pontos de retirada gratuitos para sua cidade no momento do fechamento.
+          * Combine o endereço e o horário da retirada pelo WhatsApp ao fechar o pedido.
         </p>
       </div>
     </section>
