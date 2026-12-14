@@ -2,6 +2,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { MapPin, Mail, Clock, Facebook, Instagram, MessageCircle, Calculator, ArrowRight } from "lucide-react"
 import { WHATSAPP } from "@/lib/produtos"
+import { frentes } from "@/components/servicos/frentes"
 
 export function Footer() {
   return (
@@ -45,7 +46,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
           {/* Logo e descrição */}
           <div className="space-y-4">
             <div className="inline-block rounded-2xl bg-white p-3 shadow-lg">
@@ -56,13 +57,33 @@ export function Footer() {
             </p>
           </div>
 
+          {/* Serviços */}
+          <div>
+            <h3 className="mb-4 font-bold text-white">Serviços</h3>
+            <ul className="space-y-2.5 text-sm text-white/75">
+              {frentes.map((f) => (
+                <li key={f.id}>
+                  <Link href={f.href} className="group inline-flex items-center gap-2 transition-colors hover:text-yellow-cmyk">
+                    <span className={`h-2 w-2 rounded-full ${f.dot}`} aria-hidden="true" />
+                    {f.label}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <Link href="/#combo" className="group inline-flex items-center gap-2 transition-colors hover:text-yellow-cmyk">
+                  <span className="h-2 w-2 rounded-full bg-white" aria-hidden="true" />
+                  Combo Marca Completa
+                </Link>
+              </li>
+            </ul>
+          </div>
+
           {/* Links rápidos */}
           <div>
             <h3 className="mb-4 font-bold text-white">Links rápidos</h3>
             <ul className="space-y-2.5 text-sm text-white/75">
               {[
                 { href: "/#como-funciona", label: "Como funciona" },
-                { href: "/#servicos", label: "Produtos" },
                 { href: "/#sobre", label: "Sobre nós" },
                 { href: "/orcamento", label: "Calculadora de Preços" },
                 { href: "/criar-arte", label: "Criar minha arte" },

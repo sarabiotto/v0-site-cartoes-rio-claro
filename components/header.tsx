@@ -3,12 +3,18 @@
 import Image from "next/image"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { Menu, X, Truck, Calculator, Wand2 } from "lucide-react"
+import { Menu, X, Truck, Calculator, Wand2, ChevronDown } from "lucide-react"
 import { useState } from "react"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+import { frentes } from "@/components/servicos/frentes"
 
 const navLinks = [
   { href: "/#como-funciona", label: "Como funciona", dot: "bg-cyan-cmyk" },
-  { href: "/#servicos", label: "Produtos", dot: "bg-magenta-cmyk" },
   { href: "/#sobre", label: "Sobre", dot: "bg-yellow-cmyk" },
   { href: "/#localizacao", label: "Contato", dot: "bg-cyan-cmyk" },
 ]
@@ -44,6 +50,40 @@ export function Header() {
 
           {/* Navegação desktop */}
           <nav className="hidden items-center gap-1 lg:flex" aria-label="Principal">
+            <DropdownMenu modal={false}>
+              <DropdownMenuTrigger className="group flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-ink/80 outline-none transition-colors hover:bg-ink/5 hover:text-ink focus-visible:ring-2 focus-visible:ring-cyan-cmyk data-[state=open]:bg-ink/5 data-[state=open]:text-ink">
+                <span className="h-2 w-2 rounded-full bg-magenta-cmyk transition-transform group-hover:scale-150" aria-hidden="true" />
+                Serviços
+                <ChevronDown className="h-4 w-4 transition-transform group-data-[state=open]:rotate-180" aria-hidden="true" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="start"
+                sideOffset={10}
+                className="w-[22rem] overflow-hidden rounded-2xl border-ink/10 bg-white p-2 shadow-xl"
+              >
+                {frentes.map((f) => (
+                  <DropdownMenuItem key={f.id} asChild className="cursor-pointer rounded-xl p-0 focus:bg-ink/5">
+                    <Link href={f.href} className="flex items-center gap-3 px-3 py-2.5">
+                      <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${f.tile}`}>
+                        <f.icon className="h-5 w-5" aria-hidden="true" />
+                      </span>
+                      <span className="flex flex-col">
+                        <span className="flex items-center gap-2 text-sm font-bold text-ink">
+                          {f.label}
+                          {f.id !== "grafica" && (
+                            <span className="rounded-full bg-magenta-soft px-1.5 py-px text-[10px] font-bold uppercase tracking-wide text-magenta-ink">
+                              Novo
+                            </span>
+                          )}
+                        </span>
+                        <span className="text-xs text-ink/70">{f.desc}</span>
+                      </span>
+                    </Link>
+                  </DropdownMenuItem>
+                ))}
+                <div className="bg-cmyk-stripe mx-1 mt-2 h-1 rounded-full" aria-hidden="true" />
+              </DropdownMenuContent>
+            </DropdownMenu>
             {navLinks.map((link) => (
               <Link
                 key={link.href}
@@ -89,8 +129,29 @@ export function Header() {
 
         {/* Navegação mobile */}
         {mobileMenuOpen && (
-          <div className="border-t border-ink/10 bg-white lg:hidden">
+          <div className="max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-ink/10 bg-white lg:hidden">
             <nav className="container mx-auto flex flex-col gap-1 px-4 py-4" aria-label="Principal (celular)">
+              <p className="px-3 pb-1 text-xs font-bold uppercase tracking-widest text-ink/60">Serviços</p>
+              <ul className="mb-2 grid gap-1">
+                {frentes.map((f) => (
+                  <li key={f.id}>
+                    <Link
+                      href={f.href}
+                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 transition-colors hover:bg-ink/5"
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
+                      <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${f.tile}`}>
+                        <f.icon className="h-[18px] w-[18px]" aria-hidden="true" />
+                      </span>
+                      <span className="flex flex-col">
+                        <span className="text-base font-semibold text-ink">{f.label}</span>
+                        <span className="text-xs text-ink/70">{f.desc}</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <div className="mx-3 mb-1 h-px bg-ink/10" aria-hidden="true" />
               {navLinks.map((link) => (
                 <Link
                   key={link.href}

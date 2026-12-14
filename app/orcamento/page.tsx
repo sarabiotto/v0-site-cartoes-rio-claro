@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { ArrowLeft, Calculator, MessageCircle, AlertTriangle, CreditCard, Sparkles, FileText, Flag, Info, Wand2, Check } from "lucide-react"
+import { ArrowLeft, Calculator, MessageCircle, AlertTriangle, CreditCard, Sparkles, FileText, Flag, Info, Wand2, Check, Instagram, ArrowRight } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
@@ -214,6 +214,22 @@ export default function OrcamentoPage() {
               Ainda não tem a arte? <span className="font-bold text-magenta-ink underline">Crie a sua aqui, grátis</span>
             </Link>
           </div>
+
+          <Link
+            href="/redes-sociais"
+            className="group mt-6 flex items-center gap-4 rounded-3xl bg-ink p-5 text-white shadow-md transition-transform hover:-translate-y-0.5 md:p-6"
+          >
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-magenta-cmyk text-white">
+              <Instagram className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <span className="flex-1 text-sm text-white/85">
+              Seu cartão pode levar o cliente direto ao seu Instagram. Quer que a gente cuide dos seus posts também?{" "}
+              <span className="inline-flex items-center gap-1 font-bold text-yellow-cmyk group-hover:underline">
+                Conhecer Redes Sociais
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </span>
+            </span>
+          </Link>
 
           <div className="mt-6 rounded-3xl bg-yellow-soft p-5 text-sm text-ink/80 md:p-6">
             <h2 className="mb-3 flex items-center gap-2 font-bold text-ink">

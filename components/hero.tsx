@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import Image from "next/image"
-import { Calculator, Wand2, MapPin, MessageCircle, Sparkles } from "lucide-react"
+import { Calculator, Wand2, MapPin, MessageCircle, Sparkles, Instagram } from "lucide-react"
 
 const materials = [
   { src: "/cartoes-visita.webp", label: "Cartões de Visita", ring: "ring-cyan-cmyk", tag: "bg-cyan-cmyk text-ink" },
@@ -14,6 +14,7 @@ const destaques = [
   { icon: Wand2, label: "Editor de arte grátis", color: "text-cyan-cmyk" },
   { icon: MessageCircle, label: "Pedido pelo WhatsApp", color: "text-magenta-cmyk" },
   { icon: MapPin, label: "Retirada grátis no local", color: "text-yellow-cmyk" },
+  { icon: Instagram, label: "Gestão de redes sociais", color: "text-magenta-cmyk", href: "/redes-sociais" },
 ]
 
 export function Hero() {
@@ -37,14 +38,22 @@ export function Hero() {
                 <span className="h-2 w-2 rounded-full bg-magenta-cmyk" />
                 <span className="h-2 w-2 rounded-full bg-yellow-cmyk" />
               </span>
-              Representação gráfica · Rio Claro-SP
+              Gráfica · Redes Sociais · Anúncios · Rio Claro-SP
             </span>
             <h1 className="mb-6 text-balance text-4xl font-extrabold tracking-tight text-white md:text-5xl lg:text-6xl">
               Impressos que dão <span className="text-gradient-cmyk">cor ao seu negócio</span>
             </h1>
             <p className="mx-auto mb-8 max-w-xl text-pretty text-lg text-white/85 md:text-xl lg:mx-0">
               Cartões de visita, folhetos e banners em lona com atendimento online para Rio Claro e região. Calcule o
-              preço na hora, crie sua arte grátis e retire no nosso local.
+              preço na hora, crie sua arte grátis e retire no nosso local. E agora também cuidamos do{" "}
+              <Link href="/redes-sociais" className="font-semibold text-white underline decoration-magenta-cmyk decoration-2 underline-offset-4 hover:decoration-white">
+                seu Instagram
+              </Link>{" "}
+              e dos{" "}
+              <Link href="/trafego-pago" className="font-semibold text-white underline decoration-yellow-cmyk decoration-2 underline-offset-4 hover:decoration-white">
+                seus anúncios
+              </Link>
+              .
             </p>
             <div className="flex flex-col items-center justify-center gap-4 sm:flex-row lg:justify-start">
               <Button
@@ -78,9 +87,18 @@ export function Hero() {
 
             <ul className="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-sm font-medium text-white/90 lg:justify-start">
               {destaques.map((d) => (
-                <li key={d.label} className="flex items-center gap-2">
-                  <d.icon className={`h-4 w-4 ${d.color}`} aria-hidden="true" />
-                  {d.label}
+                <li key={d.label}>
+                  {"href" in d && d.href ? (
+                    <Link href={d.href} className="flex items-center gap-2 hover:text-white hover:underline">
+                      <d.icon className={`h-4 w-4 ${d.color}`} aria-hidden="true" />
+                      {d.label}
+                    </Link>
+                  ) : (
+                    <span className="flex items-center gap-2">
+                      <d.icon className={`h-4 w-4 ${d.color}`} aria-hidden="true" />
+                      {d.label}
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>
