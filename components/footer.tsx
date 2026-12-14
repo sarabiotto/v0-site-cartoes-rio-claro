@@ -1,10 +1,20 @@
 import Image from "next/image"
 import Link from "next/link"
 import { MapPin, Mail, Clock, Facebook, Instagram, MessageCircle, Calculator, ArrowRight } from "lucide-react"
-import { WHATSAPP } from "@/lib/produtos"
+import { linkWhatsApp } from "@/lib/produtos"
 import { frentes } from "@/components/servicos/frentes"
 
-export function Footer() {
+// `chamada`: mostra o bloco "Pronto para imprimir?" no topo do rodapé. Páginas que já
+// terminam com um CTA próprio (serviços) ou que são a própria calculadora passam `false`.
+// `mensagemWhatsApp`: texto pré-preenchido dos links de WhatsApp do rodapé.
+export function Footer({
+  chamada = true,
+  mensagemWhatsApp = "Olá! Vim pelo site da Cartões Rio Claro e gostaria de tirar uma dúvida.",
+}: {
+  chamada?: boolean
+  mensagemWhatsApp?: string
+} = {}) {
+  const whatsHref = linkWhatsApp(mensagemWhatsApp)
   return (
     <footer id="localizacao" className="relative scroll-mt-24 overflow-hidden bg-ink text-white">
       <div className="bg-cmyk-stripe h-1.5 w-full" aria-hidden="true" />
@@ -19,6 +29,7 @@ export function Footer() {
 
       <div className="container relative mx-auto px-4 py-12 md:px-6 md:py-16">
         {/* Chamada final */}
+        {chamada && (
         <div className="mb-12 flex flex-col items-center justify-between gap-6 rounded-3xl bg-white/5 p-6 text-center ring-1 ring-white/10 md:flex-row md:p-8 md:text-left">
           <div>
             <p className="text-2xl font-extrabold tracking-tight md:text-3xl">
@@ -35,7 +46,7 @@ export function Footer() {
               Calcular preço
             </Link>
             <a
-              href={`https://wa.me/${WHATSAPP}`}
+              href={whatsHref}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 rounded-full border-2 border-white/25 px-6 py-3 font-bold text-white transition-colors hover:border-white hover:bg-white/10"
@@ -45,6 +56,7 @@ export function Footer() {
             </a>
           </div>
         </div>
+        )}
 
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
           {/* Logo e descrição */}
@@ -119,11 +131,12 @@ export function Footer() {
               <li className="flex items-center gap-3">
                 <MessageCircle className="h-4 w-4 shrink-0 text-yellow-cmyk" aria-hidden="true" />
                 <Link
-                  href={`https://wa.me/${WHATSAPP}`}
+                  href={whatsHref}
                   target="_blank"
+                  rel="noopener noreferrer"
                   className="transition-colors hover:text-white"
                 >
-                  Dúvidas técnicas: (19) 99612-4615
+                  WhatsApp: (19) 99612-4615
                 </Link>
               </li>
             </ul>

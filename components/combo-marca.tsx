@@ -10,7 +10,7 @@ const itens = [
 
 export function ComboMarca() {
   return (
-    <section id="combo" className="scroll-mt-24 bg-white pb-14 md:pb-20">
+    <section id="combo" className="scroll-mt-24 bg-white pb-6 md:pb-8">
       <div className="container mx-auto px-4 md:px-6">
         <div className="relative isolate overflow-hidden rounded-[2rem] bg-magenta-soft ring-1 ring-magenta-cmyk/15">
           <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
@@ -30,7 +30,7 @@ export function ComboMarca() {
                 </span>
               </div>
               <h2 className="text-balance text-3xl font-black leading-tight tracking-tight text-ink md:text-4xl">
-                Cartão, folheto e Instagram, tudo com a mesma cara
+                Cartão, folheto e Instagram num pacote só
               </h2>
               <p className="mt-3 max-w-xl text-pretty text-ink/80 md:text-lg">
                 Para quem quer resolver a marca de uma vez: impressos e redes sociais feitos juntos, com a mesma
@@ -63,7 +63,7 @@ export function ComboMarca() {
             </div>
 
             {/* Ilustração: cartão + folheto + post com a mesma identidade */}
-            <div className="relative mx-auto h-80 w-full max-w-sm" aria-hidden="true">
+            <div className="relative mx-auto hidden h-96 w-full max-w-sm sm:block" aria-hidden="true">
               <div className="absolute left-0 top-2 w-40 -rotate-6 rounded-2xl bg-white p-3 shadow-xl ring-1 ring-ink/5 sm:w-52">
                 <div className="flex h-28 flex-col justify-between rounded-xl bg-ink p-3 sm:h-40">
                   <div className="flex items-center gap-1.5">

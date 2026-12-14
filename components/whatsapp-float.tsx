@@ -1,11 +1,15 @@
 import { MessageCircle } from "lucide-react"
 import { linkWhatsApp } from "@/lib/produtos"
 
-// Botão flutuante de WhatsApp (home).
-export function WhatsAppFloat() {
+// Botão flutuante de WhatsApp. Cada página pode passar a mensagem pré-preenchida.
+export function WhatsAppFloat({
+  mensagem = "Olá! Vim pelo site e gostaria de fazer um orçamento.",
+}: {
+  mensagem?: string
+} = {}) {
   return (
     <a
-      href={linkWhatsApp("Olá! Vim pelo site e gostaria de fazer um orçamento.")}
+      href={linkWhatsApp(mensagem)}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Falar pelo WhatsApp"

@@ -219,7 +219,8 @@ export function SimuladorRedes() {
                         ativo ? `${p.tile} shadow` : "bg-white text-ink ring-1 ring-ink/15 hover:ring-ink/40"
                       }`}
                     >
-                      Usar pacote {p.nome}
+                      <span className="sr-only">Usar pacote </span>
+                      {p.nome}
                     </button>
                   )
                 })}

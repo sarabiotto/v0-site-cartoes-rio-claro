@@ -117,8 +117,8 @@ const etapas = [
   },
   {
     icon: Send,
-    title: "No ar e próximo mês",
-    text: "O conteúdo aprovado segue o plano combinado com você, e o mês seguinte já é ajustado com o que deu certo.",
+    title: "Próximo mês",
+    text: "Com o mês rodando, o plano seguinte já é montado com base no que deu certo.",
   },
 ]
 
@@ -217,7 +217,7 @@ export default function RedesSociaisPage() {
         {/* 2. Para quem é */}
         <section className="bg-white py-14 md:py-20">
           <div className="container mx-auto grid items-center gap-10 px-4 md:px-6 lg:grid-cols-[1.2fr_1fr]">
-            <div>
+            <div className="min-w-0">
               <p className="mb-3 text-sm font-bold uppercase tracking-widest text-cyan-ink">Para quem é</p>
               <h2 className="text-balance text-3xl font-extrabold tracking-tight text-ink md:text-4xl">
                 Feito para o comércio da cidade
@@ -243,7 +243,7 @@ export default function RedesSociaisPage() {
                 ))}
               </ul>
             </div>
-            <div className="rounded-[2rem] bg-cyan-soft px-4 py-10">
+            <div className="min-w-0 rounded-[2rem] bg-cyan-soft px-4 py-10">
               <StoriesStrip />
               <p className="mt-8 text-center text-sm font-semibold text-ink/75">
                 Stories, posts e reels com a cara do seu negócio
@@ -266,15 +266,17 @@ export default function RedesSociaisPage() {
               {servicos.map((s) => (
                 <article
                   key={s.title}
-                  className="group rounded-3xl bg-white p-6 shadow-sm ring-1 ring-ink/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl md:p-7"
+                  className="group flex gap-4 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-ink/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl sm:block sm:p-6 md:p-7"
                 >
                   <span
-                    className={`mb-5 flex h-12 w-12 items-center justify-center rounded-2xl shadow-md ${s.tile} transition-transform group-hover:-rotate-6 group-hover:scale-110`}
+                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-md sm:mb-5 ${s.tile} transition-transform group-hover:-rotate-6 group-hover:scale-110`}
                   >
                     <s.icon className="h-6 w-6" aria-hidden="true" />
                   </span>
-                  <h3 className="mb-2 text-lg font-bold text-ink">{s.title}</h3>
-                  <p className="text-sm leading-relaxed text-ink/75">{s.text}</p>
+                  <div>
+                    <h3 className="mb-1.5 text-lg font-bold text-ink sm:mb-2">{s.title}</h3>
+                    <p className="text-sm leading-relaxed text-ink/75">{s.text}</p>
+                  </div>
                 </article>
               ))}
             </div>
@@ -290,7 +292,7 @@ export default function RedesSociaisPage() {
             <SectionTitle
               eyebrow="Passo a passo"
               eyebrowClass="text-yellow-ink"
-              title="Como funciona, do primeiro papo ao post no ar"
+              title="Como funciona, do primeiro papo à arte aprovada"
             />
             <Etapas etapas={etapas} />
           </div>
@@ -425,8 +427,8 @@ export default function RedesSociaisPage() {
           </a>
         </CtaFinal>
       </main>
-      <Footer />
-      <WhatsAppFloat />
+      <Footer chamada={false} mensagemWhatsApp="Olá! Vim pela página de Redes Sociais do site e tenho uma dúvida." />
+      <WhatsAppFloat mensagem="Olá! Vim pela página de Redes Sociais do site e quero saber mais sobre a gestão do meu Instagram." />
     </div>
   )
 }

@@ -18,10 +18,10 @@ export default function Home() {
         <Hero />
         <HowItWorks />
         <Services />
-        <DoImpressoAoDigital />
         <CreateArt />
-        <ComboMarca />
         <Logistics />
+        <DoImpressoAoDigital />
+        <ComboMarca />
         <About />
       </main>
       <Footer />

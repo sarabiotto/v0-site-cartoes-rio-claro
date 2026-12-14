@@ -38,7 +38,7 @@ export function Hero() {
                 <span className="h-2 w-2 rounded-full bg-magenta-cmyk" />
                 <span className="h-2 w-2 rounded-full bg-yellow-cmyk" />
               </span>
-              Gráfica · Redes Sociais · Anúncios · Rio Claro-SP
+              Gráfica · Redes Sociais · Anúncios · <span className="whitespace-nowrap">Rio Claro-SP</span>
             </span>
             <h1 className="mb-6 text-balance text-4xl font-extrabold tracking-tight text-white md:text-5xl lg:text-6xl">
               Impressos que dão <span className="text-gradient-cmyk">cor ao seu negócio</span>

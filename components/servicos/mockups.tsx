@@ -119,11 +119,11 @@ export function StoriesStrip() {
     { bg: "bg-ink", fg: "text-yellow-cmyk", t: "Chegou!" },
   ]
   return (
-    <div className="flex justify-center gap-3" aria-hidden="true">
+    <div className="flex justify-center gap-2 sm:gap-3" aria-hidden="true">
       {stories.map((s, i) => (
         <div
           key={s.t}
-          className={`relative flex aspect-[9/16] w-20 flex-col justify-end overflow-hidden rounded-2xl p-2 shadow-lg sm:w-24 ${s.bg} ${
+          className={`relative flex aspect-[9/16] w-[4.5rem] flex-col justify-end overflow-hidden rounded-2xl p-2 shadow-lg sm:w-24 ${s.bg} ${
             i % 2 ? "translate-y-3 rotate-2" : "-rotate-2"
           }`}
         >
@@ -133,7 +133,7 @@ export function StoriesStrip() {
             ))}
           </div>
           <span className="bg-halftone absolute inset-0 text-white/15" />
-          <span className={`relative text-xs font-black ${s.fg}`}>{s.t}</span>
+          <span className={`relative text-[10px] font-black sm:text-xs ${s.fg}`}>{s.t}</span>
           <span className="relative mt-1 h-1.5 w-10 rounded-full bg-white/50" />
         </div>
       ))}

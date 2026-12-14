@@ -1,6 +1,5 @@
 import Link from "next/link"
-import { Printer, Instagram, Megaphone, QrCode, Palette, MapPin, ArrowRight, MessageCircle, Check } from "lucide-react"
-import { linkWhatsApp } from "@/lib/produtos"
+import { Printer, Instagram, Megaphone, QrCode, Palette, MapPin, ArrowRight, Check } from "lucide-react"
 
 const cards = [
   {
@@ -132,27 +131,29 @@ export function DoImpressoAoDigital() {
         </div>
 
         {/* Como uma coisa puxa a outra */}
-        <div className="relative isolate mt-12 overflow-hidden rounded-[2rem] bg-ink px-6 py-10 text-white shadow-xl md:px-10 md:py-12">
+        <div className="relative isolate mt-12 overflow-hidden rounded-[2rem] bg-ink px-6 py-8 text-white shadow-xl md:px-10 md:py-12">
           <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
             <div className="absolute -left-16 -top-16 h-56 w-56 rounded-full bg-cyan-cmyk/25 blur-3xl" />
             <div className="absolute -bottom-20 right-0 h-64 w-64 rounded-full bg-magenta-cmyk/25 blur-3xl" />
             <div className="bg-halftone absolute inset-0 text-white/[0.05]" />
           </div>
-          <p className="mb-8 text-center text-sm font-bold uppercase tracking-widest text-yellow-cmyk">
+          <p className="mb-6 text-center text-sm font-bold uppercase tracking-widest text-yellow-cmyk md:mb-8">
             Como uma coisa puxa a outra
           </p>
-          <ol className="grid gap-8 md:grid-cols-3 md:gap-6">
+          <ol className="grid gap-6 md:grid-cols-3">
             {passos.map((p, i) => (
-              <li key={p.title} className="relative flex flex-col items-center text-center">
+              <li key={p.title} className="relative flex items-start gap-4 text-left md:flex-col md:items-center md:gap-0 md:text-center">
                 <span
-                  className={`mb-4 flex h-16 w-16 items-center justify-center rounded-2xl shadow-lg ${p.tile} ${
+                  className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-lg md:mb-4 md:h-16 md:w-16 ${p.tile} ${
                     i % 2 ? "rotate-3" : "-rotate-3"
                   }`}
                 >
-                  <p.icon className="h-8 w-8" aria-hidden="true" />
+                  <p.icon className="h-6 w-6 md:h-8 md:w-8" aria-hidden="true" />
                 </span>
-                <h3 className="mb-1.5 text-lg font-bold">{p.title}</h3>
-                <p className="max-w-xs text-sm leading-relaxed text-white/80">{p.text}</p>
+                <div>
+                  <h3 className="mb-1 text-lg font-bold md:mb-1.5">{p.title}</h3>
+                  <p className="max-w-xs text-sm leading-relaxed text-white/80">{p.text}</p>
+                </div>
                 {i < passos.length - 1 && (
                   <ArrowRight
                     className="absolute -right-5 top-5 hidden h-7 w-7 text-white/50 md:block"
@@ -162,19 +163,6 @@ export function DoImpressoAoDigital() {
               </li>
             ))}
           </ol>
-          <div className="mt-10 flex justify-center">
-            <a
-              href={linkWhatsApp(
-                'Olá! Vi no site a parte "Do impresso ao digital" e quero conversar sobre minha marca (impressos, Instagram e anúncios).',
-              )}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full bg-yellow-cmyk px-7 py-3.5 font-bold text-ink shadow-lg transition-transform hover:-translate-y-0.5 hover:bg-[#ffe633]"
-            >
-              <MessageCircle className="h-5 w-5" aria-hidden="true" />
-              Conversar sobre minha marca
-            </a>
-          </div>
         </div>
       </div>
     </section>

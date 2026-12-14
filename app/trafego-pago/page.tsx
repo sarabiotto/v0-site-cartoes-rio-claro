@@ -261,15 +261,17 @@ export default function TrafegoPagoPage() {
               {objetivos.map((o) => (
                 <article
                   key={o.title}
-                  className="group rounded-3xl bg-white p-6 shadow-sm ring-1 ring-ink/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+                  className="group flex gap-4 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-ink/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl sm:block sm:p-6"
                 >
                   <span
-                    className={`mb-5 flex h-12 w-12 items-center justify-center rounded-2xl shadow-md ${o.tile} transition-transform group-hover:-rotate-6 group-hover:scale-110`}
+                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-md sm:mb-5 ${o.tile} transition-transform group-hover:-rotate-6 group-hover:scale-110`}
                   >
                     <o.icon className="h-6 w-6" aria-hidden="true" />
                   </span>
-                  <h3 className="mb-2 text-lg font-bold text-ink">{o.title}</h3>
-                  <p className="text-sm leading-relaxed text-ink/75">{o.text}</p>
+                  <div>
+                    <h3 className="mb-1.5 text-lg font-bold text-ink sm:mb-2">{o.title}</h3>
+                    <p className="text-sm leading-relaxed text-ink/75">{o.text}</p>
+                  </div>
                 </article>
               ))}
             </div>
@@ -279,7 +281,7 @@ export default function TrafegoPagoPage() {
         {/* 4. Como funciona */}
         <section id="como-funciona" className="scroll-mt-24 bg-white py-16 md:py-24">
           <div className="container mx-auto px-4 md:px-6">
-            <SectionTitle eyebrow="Passo a passo" eyebrowClass="text-cyan-ink" title="Como funciona, passo a passo" />
+            <SectionTitle eyebrow="Passo a passo" eyebrowClass="text-cyan-ink" title="Do diagnóstico ao acompanhamento" />
             <Etapas etapas={etapas} />
           </div>
         </section>
@@ -426,8 +428,8 @@ export default function TrafegoPagoPage() {
           </a>
         </CtaFinal>
       </main>
-      <Footer />
-      <WhatsAppFloat />
+      <Footer chamada={false} mensagemWhatsApp="Olá! Vim pela página de Tráfego Pago do site e tenho uma dúvida." />
+      <WhatsAppFloat mensagem="Olá! Vim pela página de Tráfego Pago do site e quero saber mais sobre anúncios para o meu negócio." />
     </div>
   )
 }

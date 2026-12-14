@@ -54,9 +54,9 @@ export function Etapas({ etapas }: { etapas: Etapa[] }) {
         {etapas.map((e, i) => (
           <li
             key={e.title}
-            className="group relative flex flex-col rounded-3xl bg-white p-5 shadow-sm ring-1 ring-ink/5 transition-all hover:-translate-y-1 hover:shadow-lg lg:items-center lg:text-center"
+            className="group relative flex gap-4 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-ink/5 transition-all hover:-translate-y-1 hover:shadow-lg sm:flex-col sm:gap-0 lg:items-center lg:text-center"
           >
-            <div className="mb-4 flex items-center gap-3 lg:flex-col">
+            <div className="flex shrink-0 items-start sm:mb-4 lg:flex-col lg:items-center">
               <span
                 className={`relative flex h-14 w-14 items-center justify-center rounded-2xl shadow-md ${etapaCores[i % etapaCores.length]} transition-transform group-hover:-rotate-6`}
               >
@@ -66,8 +66,10 @@ export function Etapas({ etapas }: { etapas: Etapa[] }) {
                 </span>
               </span>
             </div>
-            <h3 className="mb-1.5 font-bold text-ink">{e.title}</h3>
-            <p className="text-sm leading-relaxed text-ink/75">{e.text}</p>
+            <div>
+              <h3 className="mb-1.5 font-bold text-ink">{e.title}</h3>
+              <p className="text-sm leading-relaxed text-ink/75">{e.text}</p>
+            </div>
           </li>
         ))}
       </ol>
