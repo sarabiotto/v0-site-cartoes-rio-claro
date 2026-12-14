@@ -153,7 +153,7 @@ export function ComboRedesTrafego({
                 className="inline-flex items-center justify-center gap-2 rounded-full bg-yellow-cmyk px-7 py-3.5 font-bold text-ink shadow-lg transition-transform hover:-translate-y-0.5 hover:bg-[#ffe633]"
               >
                 <MessageCircle className="h-5 w-5" aria-hidden="true" />
-                Quero o combo Redes + Tráfego
+                Quero o pacote Criativos + Tráfego
               </a>
               <Link
                 href={link.href}

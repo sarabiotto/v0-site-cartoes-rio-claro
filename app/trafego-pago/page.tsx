@@ -82,8 +82,8 @@ const etapas = [
   },
   {
     icon: Palette,
-    title: "Criativos",
-    text: "Preparamos as artes e textos dos anúncios com a cara da sua marca. Você aprova antes de subir.",
+    title: "Material do anúncio",
+    text: "Os anúncios usam as artes e vídeos que você já tem. Se quiser que a gente crie os criativos, isso fica no pacote Criativos + Tráfego, combinado numa conversa.",
   },
   {
     icon: Rocket,
@@ -120,11 +120,11 @@ const faq = [
   },
   {
     q: "Preciso ter a gestão de redes sociais para anunciar?",
-    a: "Não é obrigatório, mas ajuda: quem vê o anúncio costuma visitar seu perfil. Por isso oferecemos o combo Redes + Tráfego.",
+    a: "Não é obrigatório, mas ajuda: quem vê o anúncio costuma visitar seu perfil. Por isso oferecemos o pacote Criativos + Tráfego.",
   },
   {
-    q: "Quem faz as artes dos anúncios?",
-    a: "A gente. Os criativos fazem parte da gestão e seguem a identidade da sua marca.",
+    q: "Vocês criam as artes dos anúncios?",
+    a: "A gestão de tráfego é só tráfego: você envia as artes e vídeos que já tem. Se quiser que a gente crie os criativos, a gente conversa e monta o pacote Criativos + Tráfego para você.",
   },
 ]
 
@@ -208,8 +208,8 @@ export default function TrafegoPagoPage() {
                     <h3 className="text-xl font-bold text-ink">Meta Ads: Instagram e Facebook</h3>
                   </div>
                   <p className="leading-relaxed text-ink/80">
-                    Anúncios no feed, stories e reels para pessoas da sua região, com criativos feitos com a identidade
-                    da sua marca.
+                    Anúncios no feed, stories e reels para pessoas da sua região, usando as artes e
+                    vídeos do seu negócio.
                   </p>
                   <ul className="mt-4 flex flex-wrap gap-2 text-xs font-bold text-magenta-ink">
                     {["Feed", "Stories", "Reels"].map((t) => (
@@ -331,7 +331,7 @@ export default function TrafegoPagoPage() {
                     </div>
                   </div>
                   <p className="text-sm leading-relaxed text-white/85">
-                    Diagnóstico, público, criativos, configuração, acompanhamento e relatório.{" "}
+                    Diagnóstico, público, configuração, acompanhamento e relatório.{" "}
                     <strong className="text-white">Valor sob consulta</strong>, de acordo com o tamanho e o número de
                     campanhas.
                   </p>
@@ -355,7 +355,6 @@ export default function TrafegoPagoPage() {
                 itens={[
                   "Diagnóstico do negócio e do objetivo",
                   "Definição de público e região",
-                  "Criativos e textos dos anúncios",
                   "Configuração das campanhas",
                   "Acompanhamento e ajustes",
                   "Relatório de resultados",
@@ -367,6 +366,7 @@ export default function TrafegoPagoPage() {
                 titulo="Não está incluso"
                 itens={[
                   "Verba de anúncio (paga por você direto à plataforma)",
+                  "Criação de criativos (artes e vídeos dos anúncios): só no pacote Criativos + Tráfego, combinado com você",
                   <>
                     Gestão do Instagram (posts do dia a dia): veja{" "}
                     <Link href="/redes-sociais" className="font-bold text-magenta-ink underline underline-offset-2">
@@ -386,6 +386,7 @@ export default function TrafegoPagoPage() {
                   {[
                     "Instagram como conta profissional e página no Facebook (para Meta Ads)",
                     "Conta de anúncios no seu nome, com forma de pagamento cadastrada (a gente ajuda a configurar)",
+                    "Artes ou vídeos para os anúncios (ou o pacote Criativos + Tráfego, se quiser que a gente crie)",
                     "WhatsApp do negócio para receber os contatos",
                   ].map((t, i) => (
                     <li key={t} className="flex items-start gap-3 text-ink">
@@ -404,7 +405,7 @@ export default function TrafegoPagoPage() {
         {/* 7. Combo */}
         <ComboRedesTrafego
           titulo="Anúncio rende mais com perfil cuidado"
-          texto="Quem clica no anúncio vai olhar seu Instagram. Com a gestão de redes junto, o perfil fica em dia e os anúncios usam criativos com a mesma identidade."
+          texto="Quem clica no anúncio vai olhar seu Instagram. No pacote Criativos + Tráfego, a gente cria as artes dos anúncios e cuida do perfil com a mesma identidade. Combinamos tudo numa conversa."
           mensagem={MSG_COMBO_REDES_TRAFEGO}
           link={{ href: "/redes-sociais", label: "Ver gestão de redes sociais" }}
         />

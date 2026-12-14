@@ -396,7 +396,7 @@ export default function RedesSociaisPage() {
         {/* 9. Combo Redes + Tráfego */}
         <ComboRedesTrafego
           titulo="Quer que mais gente veja seus posts?"
-          texto="Junte a gestão do Instagram com anúncios para quem está perto de você. Os posts ganham alcance e os anúncios usam criativos com a cara da sua marca."
+          texto="Junte a gestão do Instagram com anúncios para quem está perto de você. No pacote Criativos + Tráfego, a gente cria as artes e também cuida dos anúncios. Combinamos tudo numa conversa."
           mensagem={MSG_COMBO_REDES_TRAFEGO}
           link={{ href: "/trafego-pago", label: "Entender como funciona o tráfego pago" }}
         />
