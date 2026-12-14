@@ -4,7 +4,7 @@
 
 import { useState } from "react"
 import { Check, ClipboardCopy, Wand2 } from "lucide-react"
-import { PROMPTS_CARTAO, PROMPTS_FOLHETO, promptPersonalizado } from "./prompt-fundo"
+import { PROMPTS_CARTAO, promptPersonalizado, promptsFolheto } from "./prompt-fundo"
 import type { FormatoId } from "./modelos"
 import { classeBtn } from "./ui"
 
@@ -31,25 +31,25 @@ async function copiarTexto(t: string) {
 }
 
 function BotaoCopiar({ texto, rotulo = "Copiar", className = "" }: { texto: string; rotulo?: string; className?: string }) {
-  const [ok, setOk] = useState(false)
+  const [estado, setEstado] = useState<"" | "ok" | "falhou">("")
   return (
     <button
       type="button"
       onClick={async () => {
-        await copiarTexto(texto)
-        setOk(true)
-        setTimeout(() => setOk(false), 2200)
+        setEstado((await copiarTexto(texto)) ? "ok" : "falhou")
+        setTimeout(() => setEstado(""), 2600)
       }}
-      className={`${classeBtn(ok)} ${className}`}
+      className={`${classeBtn(estado === "ok")} ${className}`}
     >
-      {ok ? <Check className="h-4 w-4" /> : <ClipboardCopy className="h-4 w-4" />} {ok ? "Copiado!" : rotulo}
+      {estado === "ok" ? <Check className="h-4 w-4" /> : <ClipboardCopy className="h-4 w-4" />}{" "}
+      {estado === "ok" ? "Copiado!" : estado === "falhou" ? "Não copiou: use Ver e copie" : rotulo}
     </button>
   )
 }
 
 export function PainelPrompts({ formato }: { formato: FormatoId }) {
   const cartao = formato === "cartao"
-  const lista = cartao ? PROMPTS_CARTAO : PROMPTS_FOLHETO
+  const lista = formato === "cartao" ? PROMPTS_CARTAO : promptsFolheto(formato)
   const [aberto, setAberto] = useState<string | null>(null)
   const [f, setF] = useState({ ramo: "", elementos: "", cores: "", estilo: "", lado: (cartao ? "esquerda" : "base") as LadoTexto })
   const gerado = promptPersonalizado({ ...f, formato })

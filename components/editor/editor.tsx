@@ -1051,6 +1051,7 @@ export default function Editor() {
   const msgWhats = `Olá! Criei uma arte no editor do site (${fmt.nome} ${fmt.medida}${temVerso ? ", frente e verso" : ", só frente"}) e quero imprimir. Vou enviar o PDF por aqui.`
   const docCores = () => (c ? coresDoDocumento(c) : [])
   const { W, H } = dims.current
+  const artigo = lado === "frente" ? "a" : "o"
 
   const abas: { id: Aba; nome: string; icone: React.ReactNode }[] = [
     { id: "modelos", nome: "Modelos", icone: <LayoutTemplate className="h-5 w-5" /> },
@@ -1078,6 +1079,8 @@ export default function Editor() {
     <div className="overflow-hidden rounded-2xl border bg-white shadow-sm">
       {/* eslint-disable-next-line @next/next/no-page-custom-font */}
       <link rel="stylesheet" href={GOOGLE_FONTS_URL} precedence="default" />
+      {/* sempre montado: o botão "Imagem" da barra funciona em qualquer aba */}
+      <input ref={imagemRef} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={enviarImagem} className="sr-only" tabIndex={-1} aria-hidden="true" />
 
       {/* Barra superior: formato, lado, desfazer */}
       <div className="flex flex-wrap items-center gap-2 border-b bg-[#1a2744] px-3 py-2 text-white">
@@ -1130,9 +1133,9 @@ export default function Editor() {
         </div>
       </div>
 
-      <div className="flex flex-col lg:flex-row">
+      <div className="flex flex-col lg:grid lg:grid-cols-[5rem_18rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
         {/* Abas laterais */}
-        <nav className="order-2 flex border-t bg-slate-50 lg:order-1 lg:w-20 lg:flex-col lg:border-r lg:border-t-0" aria-label="Painéis do editor">
+        <nav className="order-2 flex border-t bg-slate-50 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:flex-col lg:border-r lg:border-t-0" aria-label="Painéis do editor">
           {abas.map((a) => (
             <button
               key={a.id}
@@ -1147,10 +1150,14 @@ export default function Editor() {
         </nav>
 
         {/* Painel da aba */}
-        <aside className="order-3 max-h-[460px] overflow-y-auto border-t p-4 lg:order-2 lg:max-h-[calc(62vh+170px)] lg:w-72 lg:border-r lg:border-t-0">
+        <aside className="order-3 max-h-[460px] overflow-y-auto border-t p-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-h-[calc(62vh+170px)] lg:border-r lg:border-t-0">
           {aba === "modelos" && (
             <div className="space-y-3">
-              <p className="text-sm font-semibold text-[#1a2744]">Modelos para a {lado}</p>
+              <p className="text-sm font-semibold text-[#1a2744]">Modelos para {artigo} {lado}</p>
+              <p className="text-xs text-slate-500">Trocar o modelo substitui {artigo} {lado}. Dá para voltar com Desfazer.</p>
+              <button onClick={comecarDoZero} className={`${btn} !h-9 w-full text-xs`}>
+                Começar do zero (em branco)
+              </button>
               <div className="grid grid-cols-2 gap-x-3 gap-y-2">
                 {MODELOS.filter((m) => m.tipo === fmt.tipo && m.lado === lado).map((m) => (
                   <button key={m.id} onClick={() => aplicarModelo(m)} className="group text-left">
@@ -1166,10 +1173,6 @@ export default function Editor() {
                   </button>
                 ))}
               </div>
-              <button onClick={comecarDoZero} className={`${btn} w-full`}>
-                Começar do zero
-              </button>
-              <p className="text-xs text-slate-500">Trocar o modelo substitui a {lado}. Dá para voltar com Desfazer.</p>
             </div>
           )}
 
@@ -1238,6 +1241,16 @@ export default function Editor() {
           {aba === "imagens" && (
             <div className="space-y-5">
               <div>
+                <p className="mb-2 text-sm font-semibold text-[#1a2744]">Logo ou foto</p>
+                <button type="button" onClick={() => imagemRef.current?.click()} className={`${btn} w-full py-4`}>
+                  <Upload className="h-4 w-4" /> Enviar imagem
+                </button>
+                <p className="mt-2 text-xs text-slate-500">
+                  Use imagens nítidas. Logo com fundo transparente (PNG) fica melhor. Você também pode colar uma imagem com Ctrl+V. Depois de
+                  inserir, use a barra acima da arte para filtros, recorte em círculo, cantos arredondados e borda.
+                </p>
+              </div>
+              <div>
                 <p className="mb-2 text-sm font-semibold text-[#1a2744]">Imagem de fundo</p>
                 <label className={`${btn} w-full cursor-pointer py-6`}>
                   <Upload className="h-4 w-4" /> Enviar imagem de fundo
@@ -1274,17 +1287,6 @@ export default function Editor() {
 
               <PainelPrompts formato={formato} />
 
-              <div>
-                <p className="mb-2 text-sm font-semibold text-[#1a2744]">Logo ou foto</p>
-                <label className={`${btn} w-full cursor-pointer py-4`}>
-                  <Upload className="h-4 w-4" /> Enviar imagem
-                  <input ref={imagemRef} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={enviarImagem} className="sr-only" />
-                </label>
-                <p className="mt-2 text-xs text-slate-500">
-                  Use imagens nítidas. Logo com fundo transparente (PNG) fica melhor. Você também pode colar uma imagem com Ctrl+V. Depois de
-                  inserir, use a barra acima da arte para filtros, recorte em círculo, cantos arredondados e borda.
-                </p>
-              </div>
               <div>
                 <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-[#1a2744]"><QrCode className="h-4 w-4" /> QR code</p>
                 <input value={qrTexto} onChange={(e) => setQrTexto(e.target.value)} placeholder="Link, WhatsApp, Instagram…" className="mb-2 h-10 w-full rounded-md border px-2 text-sm" />
@@ -1338,14 +1340,14 @@ export default function Editor() {
         </aside>
 
         {/* Área de trabalho */}
-        <div className="order-1 min-w-0 flex-1 lg:order-3">
+        <div className="order-1 min-w-0 lg:col-start-3 lg:row-start-1">
           {/* Barra contextual do item selecionado */}
           <div className="flex min-h-[58px] flex-wrap items-center gap-1.5 border-b bg-white px-3 py-2" data-testid="barra-contextual">
             {!ativo && (
               <>
                 <span className="mr-1 text-sm text-slate-500">Toque num item para editar.</span>
                 <Btn dica="Adicionar título" onClick={() => adicionarTexto("titulo")}><Plus className="h-4 w-4" /> Texto</Btn>
-                <Btn dica="Enviar logo ou foto" onClick={() => imagemRef.current ? imagemRef.current.click() : setAba("imagens")}><ImageIcon className="h-4 w-4" /> Imagem</Btn>
+                <Btn dica="Enviar logo ou foto" onClick={() => imagemRef.current?.click()}><ImageIcon className="h-4 w-4" /> Imagem</Btn>
                 <Btn dica="Colar" atalho="Ctrl+V" onClick={colar} disabled={!prancheta.current.length}><ClipboardPaste className="h-4 w-4" /></Btn>
                 <Btn dica="Ver camadas" onClick={() => setAba("camadas")}><Layers className="h-4 w-4" /></Btn>
               </>
@@ -1514,7 +1516,10 @@ export default function Editor() {
             </label>
           </div>
 
-          {/* Rodapé: avisos e exportação */}
+        </div>
+
+        {/* Rodapé: avisos e exportação (no celular fica depois das ferramentas) */}
+        <div className="order-4 min-w-0 lg:col-start-3 lg:row-start-2">
           <div className="space-y-3 border-t bg-white p-3">
             <p className="text-xs text-slate-500">Mantenha textos e logos dentro da linha tracejada azul para não serem cortados.</p>
             {textoPequeno && (
@@ -1535,7 +1540,7 @@ export default function Editor() {
                 <FileDown className="h-5 w-5" /> {ocupado ? "Gerando…" : `Baixar PDF${temVerso ? " (frente e verso)" : ""}`}
               </button>
               <Popover
-                dica={`Baixar imagem da ${lado}`}
+                dica={`Baixar imagem d${artigo} ${lado}`}
                 testid="btn-imagem"
                 className="!h-11 px-4 font-semibold"
                 rotulo={<><Download className="h-5 w-5" /> Imagem</>}
@@ -1543,7 +1548,7 @@ export default function Editor() {
               >
                 {(fechar) => (
                   <div className="space-y-2">
-                    <p className="text-xs text-slate-500">Imagem da {lado} em 300 dpi ({W} × {H} px)</p>
+                    <p className="text-xs text-slate-500">Imagem d{artigo} {lado} em 300 dpi ({W} × {H} px)</p>
                     <button onClick={() => { fechar(); baixarImagem("png") }} className={`${btn} w-full`}>PNG (melhor qualidade)</button>
                     <button onClick={() => { fechar(); baixarImagem("jpeg") }} className={`${btn} w-full`}>JPG (arquivo menor)</button>
                   </div>

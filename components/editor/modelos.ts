@@ -380,11 +380,11 @@ export const MODELOS: Modelo[] = [
     id: "c-lavarapido", nome: "Lava-rápido", tipo: "cartao", lado: "frente", bg: "#0ea5e9",
     els: [
       { t: "rect", x: 0, y: 0, w: 100, h: 100, fill: "#0ea5e9", grad: ["#22d3ee", "#1e3a8a"], gdir: "d" },
-      ...[[78, 18, 9], [92, 40, 6], [70, 76, 12], [90, 86, 5], [62, 30, 4]].map(([x, y, r]) => ({ t: "circle", x, y, r, fill: "#ffffff", opacity: 0.18, stroke: "#ffffff", sw: 0.4 }) as El),
+      ...[[78, 18, 9], [92, 40, 6], [70, 76, 12], [90, 86, 5], [56, 12, 4]].map(([x, y, r]) => ({ t: "circle", x, y, r, fill: "#ffffff", opacity: 0.18, stroke: "#ffffff", sw: 0.4 }) as El),
       { t: "icon", icon: "car", x: 66, y: 32, size: 34, color: "#ffffff" },
       { t: "icon", icon: "droplet", x: 7, y: 12, size: 8, color: "#ffffff" },
       T("Nome do Lava-Rápido", 7, 26, 60, 9, "Righteous", "#ffffff"),
-      T("Lavagem completa · Polimento · Higienização", 7, 44, 58, 4.3, "Montserrat", "#e0f2fe", { bold: true }),
+      T("Lavagem completa · Polimento · Higienização", 7, 44, 56, 3.8, "Montserrat", "#e0f2fe", { bold: true }),
       ...contatos(7, [63, 74, 85], "#ffffff", "#ffffff", 4.5, "Montserrat", 52),
     ],
   },
@@ -955,7 +955,7 @@ export const MODELOS: Modelo[] = [
     id: "f-evento", nome: "Evento", tipo: "folheto", lado: "frente", bg: "#111111",
     els: [
       { t: "circle", x: 100, y: 0, r: 30, fill: "#d4a937", opacity: 0.18 },
-      { t: "circle", x: 0, y: 100, r: 24, fill: "#d4a937", opacity: 0.18 },
+      { t: "circle", x: 0, y: 100, r: 17, fill: "#d4a937", opacity: 0.18 },
       T("Nome do Evento", 8, 20, 84, 6, "Playfair Display", "#d4a937", { align: "center" }),
       T("SÁBADO · 20 DE DEZEMBRO · 19H", 8, 34, 84, 2.4, "Montserrat", "#ffffff", { align: "center", cs: 150 }),
       { t: "line", x1: 42, y1: 42, x2: 58, y2: 42, stroke: "#d4a937", sw: 0.25 },
@@ -1026,7 +1026,7 @@ export const MODELOS: Modelo[] = [
   {
     id: "f-curso", nome: "Cursos e aulas", tipo: "folheto", lado: "frente", bg: "#1d4ed8",
     els: [
-      { t: "path", d: "onda", x: 0, y: 62, w: 100, h: 24, fill: "#ffffff" },
+      { t: "path", d: "onda", x: -1, y: 62, w: 102, h: 24, fill: "#ffffff" },
       { t: "rect", x: 0, y: 85, w: 100, h: 15, fill: "#ffffff" },
       { t: "icon", icon: "grad", x: 42, y: 8, size: 10, color: "#F5D000" },
       T("MATRÍCULAS ABERTAS", 5, 24, 90, 5, "Kanit", "#ffffff", { align: "center", bold: true }),
@@ -1139,7 +1139,7 @@ export const MODELOS: Modelo[] = [
     id: "f-odonto", nome: "Clínica odontológica", tipo: "folheto", lado: "frente", bg: "#ffffff",
     els: [
       { t: "rect", x: 0, y: 0, w: 100, h: 40, fill: "#14b8a6", grad: ["#5eead4", "#0f766e"], gdir: "d" },
-      { t: "path", d: "onda", x: 0, y: 30, w: 100, h: 12, fill: "#ffffff", flipX: true },
+      { t: "path", d: "onda", x: -1, y: 30, w: 102, h: 12, fill: "#ffffff", flipX: true },
       { t: "circle", x: 50, y: 15, r: 7, fill: "#ffffff" },
       { t: "icon", icon: "smile", x: 43, y: 10, size: 10, color: "#0d9488" },
       T("Seu sorriso merece cuidado", 6, 25, 88, 3.6, "Nunito", "#ffffff", { bold: true, align: "center" }),
@@ -1147,7 +1147,7 @@ export const MODELOS: Modelo[] = [
       T("Dra. Seu Nome · CRO-SP 00000", 6, 49.5, 88, 2.2, "Nunito", "#0d9488", { align: "center" }),
       ...lista(["Clareamento dental", "Implantes e próteses", "Aparelho ortodôntico", "Limpeza e prevenção"], 18, 56, 5.4, "checkc", "#14b8a6", "#334155", 2.6, "Nunito", 70),
       { t: "rect", x: 18, y: 79, w: 64, h: 7, fill: "#f59e0b", rx: 3.5 },
-      T("AVALIAÇÃO GRATUITA", 18, 80.6, 64, 2.8, "Nunito", "#ffffff", { bold: true, align: "center" }),
+      T("AVALIAÇÃO GRATUITA", 18, 80.6, 64, 2.8, "Nunito", "#422006", { bold: true, align: "center" }),
       T(TEL + " · " + INSTA, 6, 90, 88, 2.3, "Nunito", "#134e4a", { align: "center", bold: true }),
     ],
   },
@@ -1323,7 +1323,7 @@ export const MODELOS: Modelo[] = [
       { t: "icon", icon: "clock", x: 6, y: 6, size: 4.4, color: "#fde68a" },
       T("Horário de atendimento", 15, 6.3, 80, 3.6, "Montserrat", "#ffffff", { bold: true }),
       ...[["Segunda a sexta", "8h às 18h"], ["Sábado", "8h às 13h"], ["Domingo e feriados", "Fechado"]].flatMap(([d, h], i) => [
-        { t: "rect", x: 6, y: 15 + i * 7.5, w: 88, h: 6, fill: i % 2 ? "#115e59" : "#14b8a6", rx: 1 } as El,
+        { t: "rect", x: 6, y: 15 + i * 7.5, w: 88, h: 6, fill: i % 2 ? "#134e4a" : "#0d9488", rx: 1 } as El,
         T(d, 10, 16.6 + i * 7.5, 50, 2.6, "Montserrat", "#ffffff", { bold: true }),
         T(h, 54, 16.6 + i * 7.5, 36, 2.6, "Montserrat", "#fde68a", { bold: true, align: "right" }),
       ]),
@@ -1341,7 +1341,7 @@ export const MODELOS: Modelo[] = [
       T("O que dizem nossos clientes", 6, 6, 88, 3.8, "Playfair Display", "#831843", { bold: true, align: "center" }),
       ...[0, 1, 2].flatMap((i) => [
         { t: "rect", x: 6, y: 15 + i * 23, w: 88, h: 20, fill: "#ffffff", rx: 2 } as El,
-        ...[0, 1, 2, 3, 4].map((k) => ({ t: "icon", icon: "star", x: 10 + k * 4.4, y: 17.5 + i * 23, size: 2.6, color: "#f59e0b" }) as El),
+        ...[0, 1, 2, 3, 4].map((k) => ({ t: "burst", x: 11.3 + k * 4.4, y: 18.5 + i * 23, r: 1.05, n: 5, inner: 0.45, fill: "#f59e0b" }) as El),
         T("“Escreva aqui o depoimento real de um cliente, com a autorização dele.”", 10, 22 + i * 23, 80, 2.3, "Lora", "#4a044e", { italic: true, lh: 1.3 }),
         T("— Nome do cliente", 10, 30 + i * 23, 80, 2, "Montserrat", "#be185d", { bold: true }),
       ]),

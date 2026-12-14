@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { Wand2, MessageCircle, MapPin, ArrowRight } from "lucide-react"
+import { linkWhatsApp } from "@/lib/produtos"
 
 const passos = [
   {
@@ -29,7 +30,7 @@ const passos = [
     icon: MapPin,
     title: "Retire no local",
     text: "Material pronto? Retire grátis no nosso local de trabalho, de segunda a sexta, das 8h às 18h. Entrega sob consulta.",
-    link: { href: "/#localizacao", label: "Ver contato" },
+    link: { href: linkWhatsApp("Olá! Quero combinar a retirada do meu pedido. Qual é o endereço?"), label: "Combinar retirada", externo: true },
     badge: "bg-yellow-cmyk text-ink",
     soft: "bg-yellow-soft",
     linkColor: "text-yellow-ink",
@@ -75,6 +76,7 @@ export function HowItWorks() {
               <p className="mb-5 flex-1 leading-relaxed text-ink/75">{p.text}</p>
               <Link
                 href={p.link.href}
+                {...("externo" in p.link ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                 className={`inline-flex items-center gap-1.5 text-sm font-bold ${p.linkColor} hover:underline`}
               >
                 {p.link.label}

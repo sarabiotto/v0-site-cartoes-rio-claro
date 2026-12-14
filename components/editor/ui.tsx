@@ -44,7 +44,7 @@ export function Popover({
   rotulo: ReactNode; dica: string; children: ReactNode | ((fechar: () => void) => ReactNode); largura?: number; ligado?: boolean; className?: string; testid?: string
 }) {
   const [aberto, setAberto] = useState(false)
-  const [pos, setPos] = useState({ left: 0, top: 0, w: largura })
+  const [pos, setPos] = useState({ left: 0, top: 0, w: largura, maxH: 600 })
   const btnRef = useRef<HTMLButtonElement>(null)
   const painelRef = useRef<HTMLDivElement>(null)
 
@@ -53,11 +53,24 @@ export function Popover({
     if (!r) return
     const w = Math.min(largura, window.innerWidth - 16)
     const left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8))
-    setPos({ left, top: r.bottom + 6, w })
+    // abre para cima quando não cabe embaixo (ex.: botões no fim da página)
+    const abaixo = window.innerHeight - r.bottom - 14
+    const acima = r.top - 14
+    const altura = Math.min(painelRef.current?.scrollHeight ?? 0, window.innerHeight * 0.7)
+    if (altura > abaixo && acima > abaixo) {
+      const maxH = Math.min(acima, window.innerHeight * 0.7)
+      setPos({ left, top: r.top - 6 - Math.min(altura, maxH), w, maxH })
+    } else {
+      setPos({ left, top: r.bottom + 6, w, maxH: Math.max(160, Math.min(abaixo, window.innerHeight * 0.7)) })
+    }
   }
 
   useLayoutEffect(() => {
-    if (aberto) posicionar()
+    if (!aberto) return
+    posicionar()
+    // mede de novo depois que o painel já tem conteúdo
+    const id = requestAnimationFrame(posicionar)
+    return () => cancelAnimationFrame(id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [aberto])
 
@@ -106,8 +119,8 @@ export function Popover({
           ref={painelRef}
           role="dialog"
           aria-label={dica}
-          className="fixed z-[60] max-h-[70vh] overflow-y-auto rounded-xl border bg-white p-3 text-[#1a2744] shadow-2xl"
-          style={{ left: pos.left, top: pos.top, width: pos.w }}
+          className="fixed z-[60] overflow-y-auto rounded-xl border bg-white p-3 text-[#1a2744] shadow-2xl"
+          style={{ left: pos.left, top: pos.top, width: pos.w, maxHeight: pos.maxH }}
         >
           {typeof children === "function" ? children(fechar) : children}
         </div>

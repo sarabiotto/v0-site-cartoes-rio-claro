@@ -228,48 +228,53 @@ export const PROMPTS_CARTAO: PromptPronto[] = [
   },
 ]
 
-export const PROMPTS_FOLHETO: PromptPronto[] = [
+/** prompts de folheto já com a medida do folheto escolhido no editor */
+export function promptsFolheto(formato: "folheto10x14" | "folheto14x20" = "folheto10x14"): PromptPronto[] {
+  return [
   {
     id: "f-promocao", titulo: "Promoção vibrante",
     descricao: "Explosão de cores e formas para ofertas.",
-    prompt: montar("folheto10x14", "varejo em promoção, formas geométricas dinâmicas, confetes e raios de luz nas bordas", "amarelo, vermelho e azul vibrantes", "publicitário, energético e chamativo", "centro"),
+    prompt: montar(formato, "varejo em promoção, formas geométricas dinâmicas, confetes e raios de luz nas bordas", "amarelo, vermelho e azul vibrantes", "publicitário, energético e chamativo", "centro"),
   },
   {
     id: "f-delivery", titulo: "Delivery de comida",
     descricao: "Ingredientes e prato em destaque na parte de baixo.",
-    prompt: montar("folheto10x14", "lanches, pizza e porções apetitosas sobre fundo escuro, ocupando a parte de baixo", "preto, vermelho, amarelo e verde frescos", "fotografia gastronômica publicitária, luz quente", "topo"),
+    prompt: montar(formato, "lanches, pizza e porções apetitosas sobre fundo escuro, ocupando a parte de baixo", "preto, vermelho, amarelo e verde frescos", "fotografia gastronômica publicitária, luz quente", "topo"),
   },
   {
     id: "f-beleza", titulo: "Salão e estética",
     descricao: "Rosé suave com flores e brilho delicado.",
-    prompt: montar("folheto14x20", "beleza e estética, flores, pincéis de maquiagem e pétalas no topo", "rosé, nude, branco e dourado suave", "elegante, feminino e leve", "base"),
+    prompt: montar(formato, "beleza e estética, flores, pincéis de maquiagem e pétalas no topo", "rosé, nude, branco e dourado suave", "elegante, feminino e leve", "base"),
   },
   {
     id: "f-academia", titulo: "Academia e fitness",
     descricao: "Fundo escuro com luz neon e equipamentos.",
-    prompt: montar("folheto14x20", "academia, halteres e anilhas com fumaça e luz de contorno no topo", "preto, grafite e verde-limão neon", "intenso, esportivo e moderno", "base"),
+    prompt: montar(formato, "academia, halteres e anilhas com fumaça e luz de contorno no topo", "preto, grafite e verde-limão neon", "intenso, esportivo e moderno", "base"),
   },
   {
     id: "f-evento", titulo: "Evento, igreja e festa",
     descricao: "Luzes, brilho e profundidade para convites.",
-    prompt: montar("folheto10x14", "palco iluminado com feixes de luz, bokeh e partículas brilhantes no alto", "azul profundo, roxo e dourado", "celebrativo, emocionante e elegante", "base"),
+    prompt: montar(formato, "palco iluminado com feixes de luz, bokeh e partículas brilhantes no alto", "azul profundo, roxo e dourado", "celebrativo, emocionante e elegante", "base"),
   },
   {
     id: "f-servicos", titulo: "Serviços e manutenção",
     descricao: "Ferramentas organizadas em faixa lateral.",
-    prompt: montar("folheto14x20", "prestação de serviços (elétrica, hidráulica, pintura), ferramentas organizadas na lateral direita", "azul, laranja e cinza claro", "profissional, limpo e confiável", "esquerda"),
+    prompt: montar(formato, "prestação de serviços (elétrica, hidráulica, pintura), ferramentas organizadas na lateral direita", "azul, laranja e cinza claro", "profissional, limpo e confiável", "esquerda"),
   },
   {
     id: "f-escola", titulo: "Escola e cursos infantis",
     descricao: "Ilustração colorida com lápis e livros.",
-    prompt: montar("folheto10x14", "material escolar ilustrado (lápis, livros, estrelas, formas lúdicas) nas bordas", "amarelo, azul, vermelho e verde alegres sobre creme", "ilustração infantil moderna, divertida", "centro"),
+    prompt: montar(formato, "material escolar ilustrado (lápis, livros, estrelas, formas lúdicas) nas bordas", "amarelo, azul, vermelho e verde alegres sobre creme", "ilustração infantil moderna, divertida", "centro"),
   },
   {
     id: "f-imoveis", titulo: "Imóveis",
     descricao: "Casa ou apartamento com céu limpo no topo.",
-    prompt: montar("folheto14x20", "imóvel residencial moderno fotografado com céu azul, ocupando a parte de cima", "azul, branco, verde de jardim e madeira", "fotográfico, aspiracional e iluminado", "base"),
+    prompt: montar(formato, "imóvel residencial moderno fotografado com céu azul, ocupando a parte de cima", "azul, branco, verde de jardim e madeira", "fotográfico, aspiracional e iluminado", "base"),
   },
 ]
+}
+
+export const PROMPTS_FOLHETO: PromptPronto[] = promptsFolheto()
 
 export function promptPersonalizado(o: {
   ramo: string

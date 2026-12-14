@@ -4,10 +4,10 @@ import Image from "next/image"
 import { Calculator, Wand2, MapPin, MessageCircle, Sparkles } from "lucide-react"
 
 const materials = [
-  { src: "/cartoes-visita.png", label: "Cartões de Visita", ring: "ring-cyan-cmyk", tag: "bg-cyan-cmyk text-ink" },
-  { src: "/panfletos.png", label: "Folhetos", ring: "ring-magenta-cmyk", tag: "bg-magenta-cmyk text-white" },
-  { src: "/banners.png", label: "Banners em Lona", ring: "ring-yellow-cmyk", tag: "bg-yellow-cmyk text-ink" },
-  { src: "/taloes.png", label: "Talões", ring: "ring-white/60", tag: "bg-white text-ink" },
+  { src: "/cartoes-visita.webp", label: "Cartões de Visita", ring: "ring-cyan-cmyk", tag: "bg-cyan-cmyk text-ink" },
+  { src: "/panfletos.webp", label: "Folhetos", ring: "ring-magenta-cmyk", tag: "bg-magenta-cmyk text-white" },
+  { src: "/banners.webp", label: "Banners em Lona", ring: "ring-yellow-cmyk", tag: "bg-yellow-cmyk text-ink" },
+  { src: "/taloes.webp", label: "Talões", ring: "ring-white/60", tag: "bg-white text-ink" },
 ]
 
 const destaques = [
