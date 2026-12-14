@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
@@ -8,7 +8,7 @@ const _geistMono = Geist_Mono({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: 'Cartões Rio Claro | Gráfica e Impressão de Alta Qualidade',
-  description: 'Cartões de visita, panfletos, banners e grande variedade de materiais gráficos com acabamento impecável em Rio Claro.',
+  description: 'Cartões de visita, folhetos e banners em lona em Rio Claro-SP. Calcule o preço online, crie sua arte grátis no editor e retire no local.',
   generator: 'v0.app',
   icons: {
     icon: [
@@ -27,6 +27,10 @@ export const metadata: Metadata = {
     ],
     apple: '/apple-icon.png',
   },
+}
+
+export const viewport: Viewport = {
+  themeColor: '#1a2744',
 }
 
 export default function RootLayout({

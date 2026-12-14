@@ -1,95 +1,129 @@
 import Image from "next/image"
 import Link from "next/link"
-import { MapPin, Phone, Mail, Clock, Facebook, Instagram, MessageCircle } from "lucide-react"
+import { MapPin, Mail, Clock, Facebook, Instagram, MessageCircle, Calculator, ArrowRight } from "lucide-react"
+import { WHATSAPP } from "@/lib/produtos"
 
 export function Footer() {
   return (
-    <footer id="localizacao" className="border-t border-border bg-[#1a2744] text-white">
-      <div className="container mx-auto px-4 py-12 md:px-6 md:py-16">
-        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
-          {/* Logo & Description */}
+    <footer id="localizacao" className="relative scroll-mt-24 overflow-hidden bg-ink text-white">
+      <div className="bg-cmyk-stripe h-1.5 w-full" aria-hidden="true" />
+      <div
+        className="pointer-events-none absolute -right-24 top-10 h-80 w-80 rounded-full bg-magenta-cmyk/15 blur-3xl"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute -left-24 bottom-0 h-80 w-80 rounded-full bg-cyan-cmyk/15 blur-3xl"
+        aria-hidden="true"
+      />
+
+      <div className="container relative mx-auto px-4 py-12 md:px-6 md:py-16">
+        {/* Chamada final */}
+        <div className="mb-12 flex flex-col items-center justify-between gap-6 rounded-3xl bg-white/5 p-6 text-center ring-1 ring-white/10 md:flex-row md:p-8 md:text-left">
+          <div>
+            <p className="text-2xl font-extrabold tracking-tight md:text-3xl">
+              Pronto para <span className="text-yellow-cmyk">imprimir</span>?
+            </p>
+            <p className="mt-1 text-white/75">Calcule o valor agora e peça pelo WhatsApp.</p>
+          </div>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <Link
+              href="/orcamento"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-yellow-cmyk px-6 py-3 font-bold text-ink transition-transform hover:-translate-y-0.5"
+            >
+              <Calculator className="h-5 w-5" aria-hidden="true" />
+              Calcular preço
+            </Link>
+            <a
+              href={`https://wa.me/${WHATSAPP}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-2 rounded-full border-2 border-white/25 px-6 py-3 font-bold text-white transition-colors hover:border-white hover:bg-white/10"
+            >
+              <MessageCircle className="h-5 w-5" aria-hidden="true" />
+              Falar no WhatsApp
+            </a>
+          </div>
+        </div>
+
+        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
+          {/* Logo e descrição */}
           <div className="space-y-4">
-            <Image
-              src="/logo.png"
-              alt="Cartoes Rio Claro"
-              width={180}
-              height={70}
-              className="h-16 w-auto"
-              unoptimized
-            />
-            <p className="text-sm leading-relaxed text-white/70">
+            <div className="inline-block rounded-2xl bg-white p-3 shadow-lg">
+              <Image src="/logo.png" alt="Cartões Rio Claro" width={180} height={70} className="h-14 w-auto" unoptimized />
+            </div>
+            <p className="text-sm leading-relaxed text-white/75">
               Cartões Rio Claro - Representação Gráfica. Atendimento online para Rio Claro e região.
             </p>
           </div>
 
-          {/* Quick Links */}
+          {/* Links rápidos */}
           <div>
-            <h3 className="mb-4 font-semibold">Links Rápidos</h3>
-            <ul className="space-y-2 text-sm text-white/70">
-              <li>
-                <Link href="/#servicos" className="transition-colors hover:text-white">
-                  Produtos
-                </Link>
-              </li>
-              <li>
-                <Link href="/#sobre" className="transition-colors hover:text-white">
-                  Sobre Nós
-                </Link>
-              </li>
-              <li>
-                <Link href="/orcamento" className="transition-colors hover:text-white">
-                  Calculadora de Preços
-                </Link>
-              </li>
+            <h3 className="mb-4 font-bold text-white">Links rápidos</h3>
+            <ul className="space-y-2.5 text-sm text-white/75">
+              {[
+                { href: "/#como-funciona", label: "Como funciona" },
+                { href: "/#servicos", label: "Produtos" },
+                { href: "/#sobre", label: "Sobre nós" },
+                { href: "/orcamento", label: "Calculadora de Preços" },
+                { href: "/criar-arte", label: "Criar minha arte" },
+              ].map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className="group inline-flex items-center gap-1.5 transition-colors hover:text-yellow-cmyk">
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
-          {/* Contact Info */}
+          {/* Contato */}
           <div>
-            <h3 className="mb-4 font-semibold">Contato</h3>
-            <ul className="space-y-3 text-sm text-white/70">
-              <li className="flex items-start gap-2">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#F5D000]" />
+            <h3 className="mb-4 font-bold text-white">Contato</h3>
+            <ul className="space-y-3 text-sm text-white/75">
+              <li className="flex items-start gap-3">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-cyan-cmyk" aria-hidden="true" />
                 <span>
                   Rio Claro - SP
                   <br />
-                  Atendimento Online
+                  Atendimento online
                 </span>
               </li>
-              <li className="flex items-center gap-2">
-                <Mail className="h-4 w-4 shrink-0 text-[#F5D000]" />
-                <span>cartoesrioclaro@gmail.com</span>
+              <li className="flex items-center gap-3">
+                <Mail className="h-4 w-4 shrink-0 text-magenta-cmyk" aria-hidden="true" />
+                <a href="mailto:cartoesrioclaro@gmail.com" className="break-all transition-colors hover:text-white">
+                  cartoesrioclaro@gmail.com
+                </a>
               </li>
-              <li className="flex items-center gap-2">
-                <MessageCircle className="h-4 w-4 shrink-0 text-[#F5D000]" />
+              <li className="flex items-center gap-3">
+                <MessageCircle className="h-4 w-4 shrink-0 text-yellow-cmyk" aria-hidden="true" />
                 <Link
-                  href="https://wa.me/5519996124615"
+                  href={`https://wa.me/${WHATSAPP}`}
                   target="_blank"
                   className="transition-colors hover:text-white"
                 >
-                  Duvidas Técnicas:
-                  (19) 99612-4615
+                  Dúvidas técnicas: (19) 99612-4615
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Hours & Social */}
+          {/* Horário e redes */}
           <div>
-            <h3 className="mb-4 font-semibold">Horário de Atendimento</h3>
-            <ul className="mb-6 space-y-2 text-sm text-white/70">
-              <li className="flex items-center gap-2">
-                <Clock className="h-4 w-4 shrink-0 text-[#F5D000]" />
-                <span>Segunda a Sexta: 8h as 18h</span>
+            <h3 className="mb-4 font-bold text-white">Horário de atendimento</h3>
+            <ul className="mb-6 space-y-2 text-sm text-white/75">
+              <li className="flex items-center gap-3">
+                <Clock className="h-4 w-4 shrink-0 text-cyan-cmyk" aria-hidden="true" />
+                <span>Segunda a sexta: 8h às 18h</span>
               </li>
             </ul>
 
-            <h3 className="mb-3 font-semibold">Redes Sociais</h3>
+            <h3 className="mb-3 font-bold text-white">Redes sociais</h3>
             <div className="flex gap-3">
               <Link
                 href="https://www.facebook.com/cartoes.rioclaro"
                 target="_blank"
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-[#F5D000] hover:text-[#1a2744]"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition-all hover:-translate-y-0.5 hover:bg-cyan-cmyk hover:text-ink"
                 aria-label="Facebook"
               >
                 <Facebook className="h-5 w-5" />
@@ -97,7 +131,7 @@ export function Footer() {
               <Link
                 href="https://www.instagram.com/cartoes.rioclaro"
                 target="_blank"
-                className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-[#F5D000] hover:text-[#1a2744]"
+                className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition-all hover:-translate-y-0.5 hover:bg-magenta-cmyk"
                 aria-label="Instagram"
               >
                 <Instagram className="h-5 w-5" />
@@ -106,11 +140,8 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 border-t border-white/10 pt-8 text-center text-sm text-white/50">
-          <p>
-            © {new Date().getFullYear()} Cartões Rio Claro - Representação Gráfica. Todos os direitos
-            reservados.
-          </p>
+        <div className="mt-12 border-t border-white/10 pt-8 text-center text-sm text-white/60">
+          <p>© {new Date().getFullYear()} Cartões Rio Claro - Representação Gráfica. Todos os direitos reservados.</p>
         </div>
       </div>
     </footer>

@@ -10,19 +10,19 @@
   --card-foreground: oklch(0.2 0.04 250);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.2 0.04 250);
-  --primary: oklch(0.35 0.12 250);
+  --primary: oklch(0.27 0.06 262);
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.93 0.01 250);
   --secondary-foreground: oklch(0.25 0.06 250);
   --muted: oklch(0.93 0.01 250);
   --muted-foreground: oklch(0.5 0.03 250);
-  --accent: oklch(0.88 0.18 90);
+  --accent: oklch(0.89 0.18 95);
   --accent-foreground: oklch(0.25 0.06 250);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.577 0.245 27.325);
   --border: oklch(0.88 0.02 250);
   --input: oklch(0.88 0.02 250);
-  --ring: oklch(0.45 0.14 250);
+  --ring: oklch(0.68 0.15 230);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -101,6 +101,20 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  /* Paleta CMYK da marca (base: logo) */
+  --color-ink: #1a2744;
+  --color-ink-deep: #111b33;
+  --color-cyan-cmyk: #00aeef;
+  --color-cyan-ink: #0072a3;
+  --color-cyan-soft: #e3f6fd;
+  --color-magenta-cmyk: #e6007e;
+  --color-magenta-ink: #b0005f;
+  --color-magenta-soft: #fde8f3;
+  --color-yellow-cmyk: #ffdd00;
+  --color-yellow-ink: #8a6d00;
+  --color-yellow-soft: #fff8d6;
+  --animate-float: float 9s ease-in-out infinite;
+  --animate-float-slow: float 14s ease-in-out infinite;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -122,4 +136,46 @@
   body {
     @apply bg-background text-foreground;
   }
+}
+
+@keyframes float {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(0, -18px, 0) scale(1.04); }
+}
+
+@layer utilities {
+  /* Faixa de 4 cores (registro CMYK) */
+  .bg-cmyk-stripe {
+    background: linear-gradient(
+      90deg,
+      var(--color-cyan-cmyk) 0 25%,
+      var(--color-magenta-cmyk) 25% 50%,
+      var(--color-yellow-cmyk) 50% 75%,
+      var(--color-ink) 75% 100%
+    );
+  }
+  /* Retícula (halftone) sutil para fundos */
+  .bg-halftone {
+    background-image: radial-gradient(currentColor 1.2px, transparent 1.3px);
+    background-size: 18px 18px;
+  }
+  .text-gradient-cmyk {
+    background: linear-gradient(90deg, var(--color-cyan-cmyk), var(--color-magenta-cmyk) 55%, var(--color-yellow-cmyk));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
 }

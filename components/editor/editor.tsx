@@ -5,252 +5,61 @@ import * as fabric from "fabric"
 import { jsPDF } from "jspdf"
 import QRCode from "qrcode"
 import {
-  AlignCenter, AlignLeft, AlignRight, ArrowDownToLine, ArrowUpToLine, Bold, Copy, Download, FileDown,
-  Image as ImageIcon, Italic, LayoutTemplate, MessageCircle, MoveHorizontal, MoveVertical, PaintBucket,
-  Redo2, Shapes, Trash2, Type, Underline, Undo2, QrCode, Upload, AlertTriangle, Pencil, ChevronDown, Lightbulb, ClipboardCopy, Search,
+  AlignCenter, AlignJustify, AlignLeft, AlignRight, AlertTriangle, Bold, CaseSensitive, ClipboardCopy, ClipboardPaste, Copy, Crop,
+  Download, FileDown, FolderOpen, Grid3x3, Group, Image as ImageIcon, Italic, Keyboard, Layers, LayoutTemplate, Lightbulb, Lock,
+  MessageCircle, Move, PaintBucket, Pencil, Plus, QrCode, Redo2, Save, Scissors, Search, Shapes, SlidersHorizontal, Sparkles,
+  Trash2, Type, Underline, Undo2, Ungroup, Unlock, Upload, ZoomIn, ZoomOut, Blend, BringToFront, SendToBack, ArrowUp, ArrowDown,
+  Baseline, Square,
 } from "lucide-react"
 import {
-  COMBOS, CORES, FORMAS, FORMATOS, GOOGLE_FONTS_URL, GRUPOS_FONTES, GRUPOS_ICONES, ICONES, MARGEM_MM, MODELOS, PATHS,
-  iconeSvg, mmParaPx, type El, type FormatoId, type Lado, type Modelo,
+  COMBOS, CORES, FORMAS, FORMATOS, GOOGLE_FONTS_URL, GRUPOS_ICONES, ICONES, MARGEM_MM, MODELOS, PATHS, iconeSvg, mmParaPx,
+  type El, type FormatoId, type Lado, type Modelo,
 } from "./modelos"
 import { PROMPT_FUNDO } from "./prompt-fundo"
 import { linkWhatsApp } from "@/lib/produtos"
+import {
+  EXTRA, alinhar, baixar, calcularGuias, coresDoDocumento, definirBloqueio, degrade, distribuir, ehFundoGrad, ehGrupo, ehIcone,
+  ehImagem, ehLinha, ehTexto, ex, luminancia, marcasDeCorte, paraArquivo, paraHex, prepararObjeto, remendarBordaImagem,
+  renderizarPagina, type Alinhamento,
+} from "./ferramentas"
+import { PREV_FORMAS, previaPath, caminho, carregarFontes, construir, corIcone, criarIcone, montarModelo, pintarIcone, pontosEstrela, vazia } from "./construir"
+import { Btn, Popover, PainelCor, SeletorCor, SeletorFonte, classeBtn } from "./ui"
+import { BordaForma, EfeitosTexto, EspacamentoTexto, FiltrosImagem, LinhaPainel, PosicaoPainel, RecorteImagem, TransparenciaPainel } from "./paineis"
+import { PainelCamadas } from "./camadas"
+import { PainelPrompts } from "./painel-prompts"
 
-type Aba = "modelos" | "texto" | "elementos" | "imagens" | "fundo"
+type Aba = "modelos" | "texto" | "elementos" | "imagens" | "fundo" | "camadas"
 type Paginas = Record<Lado, string | null>
+type Ordem = "frente" | "avancar" | "recuar" | "tras"
 
-const EXTRA = ["name"]
 const chave = (f: FormatoId) => `editor-arte:${f}`
-
-// ---------- utilidades ----------
-const ehTexto = (o?: fabric.FabricObject | null): o is fabric.Textbox => !!o && o instanceof fabric.Textbox
-const ehIcone = (o?: fabric.FabricObject | null) => !!o && (o as unknown as { name?: string }).name === "icone"
-const ehLinha = (o?: fabric.FabricObject | null) => !!o && o instanceof fabric.Line
-const ehImagem = (o?: fabric.FabricObject | null) => !!o && o instanceof fabric.FabricImage
 const pxParaPt = (px: number) => (px / 300) * 72
 const ptParaPx = (pt: number) => (pt / 72) * 300
+const ZOOM_MIN = 0.25
+const ZOOM_MAX = 4
 
-function luminancia(hex: string) {
-  const m = /^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(hex || "")
-  if (!m) return 1
-  const [r, g, b] = [m[1], m[2], m[3]].map((h) => parseInt(h, 16) / 255)
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b
-}
+const ATALHOS: [string, string][] = [
+  ["Ctrl + Z / Ctrl + Y", "Desfazer / refazer"],
+  ["Ctrl + C / Ctrl + V", "Copiar / colar"],
+  ["Ctrl + X", "Recortar"],
+  ["Ctrl + D", "Duplicar"],
+  ["Delete", "Excluir"],
+  ["Ctrl + A", "Selecionar tudo"],
+  ["Ctrl + G", "Agrupar / desagrupar"],
+  ["Ctrl + ] / Ctrl + [", "Avançar / recuar camada"],
+  ["Ctrl + Shift + L", "Bloquear / desbloquear"],
+  ["Setas (Shift = 10x)", "Mover o item"],
+  ["Ctrl + roda do mouse", "Zoom"],
+  ["Botão direito", "Menu de ações"],
+  ["Esc", "Tirar a seleção"],
+]
 
-function paraHex(cor: unknown, padrao = "#000000") {
-  if (typeof cor !== "string") return padrao
-  if (/^#[\da-f]{6}$/i.test(cor)) return cor
-  if (/^#[\da-f]{3}$/i.test(cor)) return "#" + cor.slice(1).split("").map((c) => c + c).join("")
-  const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(cor)
-  if (m) return "#" + [m[1], m[2], m[3]].map((n) => Number(n).toString(16).padStart(2, "0")).join("")
-  return padrao
-}
+const DEGRADES: [string, string][] = [
+  ["#1a2744", "#3b5bdb"], ["#F5D000", "#f97316"], ["#0f3d2e", "#16a34a"], ["#7c3aed", "#ec4899"],
+  ["#0f172a", "#334155"], ["#fde68a", "#fff7ed"], ["#38bdf8", "#1d4ed8"], ["#b3191f", "#ff5a5f"],
+]
 
-async function carregarFontes(familias: string[]) {
-  if (typeof document === "undefined" || !document.fonts) return
-  await Promise.all(
-    [...new Set(familias)].flatMap((f) => [
-      document.fonts.load(`400 40px "${f}"`),
-      document.fonts.load(`700 40px "${f}"`),
-      document.fonts.load(`italic 400 40px "${f}"`),
-    ]),
-  ).catch(() => {})
-  fabric.cache.clearFontCache()
-}
-
-function ajustarControles(o: fabric.FabricObject) {
-  if (ehImagem(o) || ehIcone(o) || o instanceof fabric.Circle) {
-    o.setControlsVisibility({ mt: false, mb: false, ml: false, mr: false })
-  }
-}
-
-async function criarIcone(id: string, cor: string, tamanho: number) {
-  const { objects, options } = await fabric.loadSVGFromString(iconeSvg(id, cor))
-  const obj = fabric.util.groupSVGElements(objects.filter(Boolean) as fabric.FabricObject[], options)
-  obj.scaleToHeight(tamanho)
-  obj.set({ name: "icone" } as Partial<fabric.FabricObject>)
-  ajustarControles(obj)
-  return obj
-}
-
-function corIcone(o: fabric.FabricObject) {
-  const filhos = o instanceof fabric.Group ? o.getObjects() : [o]
-  return paraHex(filhos[0]?.stroke, "#000000")
-}
-
-function pintarIcone(o: fabric.FabricObject, cor: string) {
-  const filhos = o instanceof fabric.Group ? o.getObjects() : [o]
-  filhos.forEach((f) => f.set("stroke", cor))
-  o.set("dirty", true)
-}
-
-function degrade(cores: [string, string], dir: "v" | "h" | "d" = "v") {
-  const coords = dir === "h" ? { x1: 0, y1: 0, x2: 1, y2: 0 } : dir === "d" ? { x1: 0, y1: 0, x2: 1, y2: 1 } : { x1: 0, y1: 0, x2: 0, y2: 1 }
-  return new fabric.Gradient({
-    type: "linear", gradientUnits: "percentage", coords,
-    colorStops: [{ offset: 0, color: cores[0] }, { offset: 1, color: cores[1] }],
-  })
-}
-
-function pontosEstrela(r: number, n: number, interno: number) {
-  return Array.from({ length: n * 2 }, (_, i) => {
-    const raio = i % 2 === 0 ? r : r * interno
-    const a = (Math.PI / n) * i - Math.PI / 2
-    return { x: raio * Math.cos(a), y: raio * Math.sin(a) }
-  })
-}
-
-function caminho(d: keyof typeof PATHS, w: number, h: number, props: Partial<fabric.FabricObject> = {}) {
-  const p = new fabric.Path(PATHS[d], props as fabric.TOptions<fabric.PathProps>)
-  p.set({ scaleX: w / p.width, scaleY: h / p.height })
-  return p
-}
-
-async function construir(el: El, W: number, H: number, tinta = "#111111"): Promise<fabric.FabricObject> {
-  const X = (p: number) => (p / 100) * W
-  const Y = (p: number) => (p / 100) * H
-  const c = (v?: string) => (v === "@ink" ? tinta : v)
-  const tracejado = (sw: number) => [sw * 3, sw * 2]
-  switch (el.t) {
-    case "text":
-      return new fabric.Textbox(el.text, {
-        left: X(el.x), top: Y(el.y), width: X(el.w), fontSize: Y(el.size), fontFamily: el.font, fill: c(el.color),
-        fontWeight: el.bold ? "bold" : "normal", fontStyle: el.italic ? "italic" : "normal",
-        textAlign: el.align ?? "left", lineHeight: el.lh ?? 1.16, charSpacing: el.cs ?? 0,
-      })
-    case "rect":
-      return new fabric.Rect({
-        left: X(el.x), top: Y(el.y), width: X(el.w), height: Y(el.h), fill: el.grad ? degrade(el.grad, el.gdir) : c(el.fill),
-        rx: Y(el.rx ?? 0), ry: Y(el.rx ?? 0), stroke: c(el.stroke), strokeWidth: el.stroke ? Y(el.sw ?? 0.5) : 0, opacity: el.opacity ?? 1,
-        strokeDashArray: el.dash ? tracejado(Y(el.sw ?? 0.5)) : undefined,
-      })
-    case "circle": {
-      const circ = new fabric.Circle({
-        left: X(el.x), top: Y(el.y), radius: Y(el.r), originX: "center", originY: "center", fill: el.grad ? degrade(el.grad) : c(el.fill),
-        stroke: c(el.stroke), strokeWidth: el.stroke ? Y(el.sw ?? 0.5) : 0, opacity: el.opacity ?? 1,
-        strokeDashArray: el.dash ? tracejado(Y(el.sw ?? 0.5)) : undefined,
-      })
-      ajustarControles(circ)
-      return circ
-    }
-    case "line":
-      return new fabric.Line([X(el.x1), Y(el.y1), X(el.x2), Y(el.y2)], {
-        stroke: c(el.stroke), strokeWidth: Y(el.sw), strokeDashArray: el.dash ? tracejado(Y(el.sw)) : undefined,
-      })
-    case "icon": {
-      const ic = await criarIcone(el.icon, c(el.color)!, Y(el.size))
-      ic.set({ left: X(el.x), top: Y(el.y), opacity: el.opacity ?? 1 })
-      return ic
-    }
-    case "poly":
-      return new fabric.Polygon(el.pts.map(([x, y]) => ({ x: X(x), y: Y(y) })), { fill: c(el.fill), opacity: el.opacity ?? 1 })
-    case "path": {
-      const p = caminho(el.d, X(el.w), Y(el.h), {
-        fill: el.grad ? degrade(el.grad) : c(el.fill), opacity: el.opacity ?? 1, flipX: !!el.flipX, flipY: !!el.flipY,
-      })
-      p.set({ left: X(el.x), top: Y(el.y) })
-      return p
-    }
-    case "burst": {
-      const b = new fabric.Polygon(pontosEstrela(Y(el.r), el.n ?? 16, el.inner ?? 0.82), { fill: c(el.fill), opacity: el.opacity ?? 1 })
-      b.setPositionByOrigin(new fabric.Point(X(el.x), Y(el.y)), "center", "center")
-      ajustarControles(b)
-      return b
-    }
-  }
-}
-
-async function montarModelo(alvo: fabric.StaticCanvas, m: Modelo, W: number, H: number) {
-  alvo.clear()
-  alvo.backgroundColor = m.bg
-  for (const el of m.els) alvo.add(await construir(el, W, H))
-}
-
-function vazia(json: string | null) {
-  if (!json) return true
-  try {
-    return (JSON.parse(json).objects ?? []).length === 0
-  } catch {
-    return true
-  }
-}
-
-// ---------- seletor de fonte com prévia ----------
-function SeletorFonte({ valor, aoEscolher }: { valor: string; aoEscolher: (f: string) => void }) {
-  const [aberto, setAberto] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    if (!aberto) return
-    const fora = (e: MouseEvent) => {
-      if (!ref.current?.contains(e.target as Node)) setAberto(false)
-    }
-    document.addEventListener("mousedown", fora)
-    return () => document.removeEventListener("mousedown", fora)
-  }, [aberto])
-  return (
-    <div ref={ref} className="relative">
-      <button
-        type="button"
-        onClick={() => setAberto(!aberto)}
-        aria-label="Fonte"
-        aria-expanded={aberto}
-        className="inline-flex h-9 w-44 items-center justify-between gap-1 rounded-md border bg-white px-2 text-left text-sm text-[#1a2744] hover:bg-slate-50"
-      >
-        <span className="truncate text-base" style={{ fontFamily: `"${valor}"` }}>{valor}</span>
-        <ChevronDown className="h-4 w-4 shrink-0 text-slate-400" />
-      </button>
-      {aberto && (
-        <div className="absolute left-0 top-10 z-30 max-h-80 w-64 overflow-y-auto rounded-lg border bg-white p-1 shadow-xl" role="listbox">
-          {GRUPOS_FONTES.map((g) => (
-            <div key={g.nome}>
-              <p className="px-2 pb-1 pt-2 text-xs font-semibold text-slate-400">{g.nome}</p>
-              {g.fontes.map((f) => (
-                <button
-                  key={f}
-                  type="button"
-                  role="option"
-                  aria-selected={f === valor}
-                  onClick={() => {
-                    aoEscolher(f)
-                    setAberto(false)
-                  }}
-                  className={`block w-full rounded px-2 py-1.5 text-left text-lg text-[#1a2744] hover:bg-slate-100 ${f === valor ? "bg-[#F5D000]/30" : ""}`}
-                  style={{ fontFamily: `"${f}"` }}
-                >
-                  {f}
-                </button>
-              ))}
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  )
-}
-
-// prévias das formas (viewBox 0 0 40 30)
-const PREV_FORMAS: Record<string, string> = {
-  ret: '<rect x="4" y="6" width="32" height="18"/>',
-  arred: '<rect x="4" y="6" width="32" height="18" rx="5"/>',
-  circ: '<circle cx="20" cy="15" r="11"/>',
-  anel: '<circle cx="20" cy="15" r="10" fill="none" stroke-width="3"/>',
-  tri: '<path d="M20 3 L34 27 H6 Z"/>',
-  losango: '<path d="M20 2 L32 15 L20 28 L8 15 Z"/>',
-  hexagono: '<path d="M13 4 H27 L34 15 L27 26 H13 L6 15 Z"/>',
-  estrela: '<path d="M20 2 L23.5 11 L33 11.5 L25.5 17.5 L28 27 L20 21.5 L12 27 L14.5 17.5 L7 11.5 L16.5 11 Z"/>',
-  selo: '<path d="M20 2 L22.4 6.6 L27.3 4.9 L27.6 10.1 L32.8 10.6 L30.7 15 L34 19 L29.1 20.7 L29.4 25.9 L24.3 25 L22 29.6 L20 28 L18 29.6 L15.7 25 L10.6 25.9 L10.9 20.7 L6 19 L9.3 15 L7.2 10.6 L12.4 10.1 L12.7 4.9 L17.6 6.6 Z"/>',
-  coracao: '<path d="M20 27 C10 20 5 15 5 10 C5 6 8 3 12 3 C15 3 18 5 20 8 C22 5 25 3 28 3 C32 3 35 6 35 10 C35 15 30 20 20 27 Z"/>',
-  seta: '<path d="M4 12 H24 V6 L36 15 L24 24 V18 H4 Z"/>',
-  etiqueta: '<path d="M4 7 H27 L36 15 L27 23 H4 Z"/>',
-  faixa: '<path d="M3 8 H37 L33 15 L37 22 H3 L7 15 Z"/>',
-  balao: '<path d="M6 4 H34 A3 3 0 0 1 37 7 V19 A3 3 0 0 1 34 22 H17 L10 28 L12 22 H6 A3 3 0 0 1 3 19 V7 A3 3 0 0 1 6 4 Z"/>',
-  onda: '<path d="M2 16 C8 8 15 8 20 15 C25 22 32 22 38 13 V28 H2 Z"/>',
-  mancha: '<path d="M22 3 C31 4 37 11 35 18 C33 25 25 29 17 27 C9 25 3 19 5 12 C7 6 14 2 22 3 Z"/>',
-  borda: '<rect x="5" y="6" width="30" height="18" fill="none" stroke-width="2"/>',
-  linha: '<line x1="4" y1="15" x2="36" y2="15" stroke-width="2.5"/>',
-  tracejada: '<line x1="4" y1="15" x2="36" y2="15" stroke-width="2.5" stroke-dasharray="5 3"/>',
-  degrade: '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F5D000"/><stop offset="1" stop-color="#f97316"/></linearGradient></defs><rect x="4" y="6" width="32" height="18" fill="url(#g)"/>',
-}
+remendarBordaImagem()
 
 // ---------- componente ----------
 export default function Editor() {
@@ -259,27 +68,45 @@ export default function Editor() {
   const fc = useRef<fabric.Canvas | null>(null)
   const dims = useRef({ W: mmParaPx(90), H: mmParaPx(50) })
   const zoomRef = useRef(1)
+  const zoomU = useRef(1)
   const ladoRef = useRef<Lado>("frente")
   const formatoRef = useRef<FormatoId>("cartao")
   const paginas = useRef<Paginas>({ frente: null, verso: null })
   const hist = useRef<{ pilha: string[]; i: number }>({ pilha: [], i: -1 })
   const carregando = useRef(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const prancheta = useRef<fabric.FabricObject[]>([])
+  const colagens = useRef(0)
+  const colouSistema = useRef(false)
+  const abrirProjetoRef = useRef<HTMLInputElement>(null)
+  const imagemRef = useRef<HTMLInputElement>(null)
 
   const [formato, setFormato] = useState<FormatoId>("cartao")
   const [lado, setLado] = useState<Lado>("frente")
   const [aba, setAba] = useState<Aba>("modelos")
-  const [sel, setSel] = useState<fabric.FabricObject | null>(null)
-  const [guias, setGuias] = useState({ v: false, h: false })
+  const [, setSel] = useState<fabric.FabricObject | null>(null)
+  const [guias, setGuias] = useState<{ v: number[]; h: number[] }>({ v: [], h: [] })
   const [margem, setMargem] = useState(true)
+  const [grade, setGrade] = useState(false)
+  const [zoomTela, setZoomTela] = useState(1)
   const [fundo, setFundo] = useState("#ffffff")
+  const [grad, setGrad] = useState<{ a: string; b: string; dir: "v" | "h" | "d" | "r" }>({ a: "#1a2744", b: "#3b5bdb", dir: "d" })
   const [miniaturas, setMiniaturas] = useState<Record<string, string>>({})
   const [qrTexto, setQrTexto] = useState("https://wa.me/5519999999999")
   const [qrCor, setQrCor] = useState("#111111")
   const [ocupado, setOcupado] = useState(false)
+  const [sangria, setSangria] = useState(false)
+  const [marcas, setMarcas] = useState(false)
+  const [menu, setMenu] = useState<{ x: number; y: number } | null>(null)
+  const [aviso, setAviso] = useState("")
   const [, atualizar] = useReducer((x: number) => x + 1, 0)
 
   const fmt = FORMATOS[formato]
+
+  const avisar = (t: string) => {
+    setAviso(t)
+    setTimeout(() => setAviso((a) => (a === t ? "" : a)), 2600)
+  }
 
   // ---------- histórico e salvamento ----------
   const serializar = () => JSON.stringify(fc.current!.toObject(EXTRA))
@@ -296,7 +123,10 @@ export default function Editor() {
     if (carregando.current || !fc.current) return
     const json = serializar()
     const h = hist.current
-    if (h.pilha[h.i] === json) return
+    if (h.pilha[h.i] === json) {
+      atualizar()
+      return
+    }
     h.pilha = h.pilha.slice(0, h.i + 1)
     h.pilha.push(json)
     if (h.pilha.length > 60) h.pilha.shift()
@@ -304,6 +134,7 @@ export default function Editor() {
     paginas.current[ladoRef.current] = json
     persistir()
     atualizar()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [persistir])
 
   const registrarDepois = useCallback(() => {
@@ -318,31 +149,57 @@ export default function Editor() {
     atualizar()
   }
 
+  /** depois de mudar algo direto no objeto */
+  const mudou = () => {
+    const c = fc.current
+    if (!c) return
+    c.getActiveObject()?.setCoords()
+    c.requestRenderAll()
+    registrarDepois()
+    atualizar()
+  }
+
   // ---------- zoom ----------
   const ajustarZoom = useCallback(() => {
     const c = fc.current
-    const area = areaRef.current
-    if (!c || !area) return
+    const el = areaRef.current
+    if (!c || !el) return
     const { W, H } = dims.current
-    const larg = Math.max(area.clientWidth - 32, 200)
+    const larg = Math.max(el.clientWidth - 32, 200)
     const alt = Math.max(window.innerHeight * (window.innerWidth < 1024 ? 0.5 : 0.62), 260)
-    const z = Math.min(larg / W, alt / H)
+    const z = Math.min(larg / W, alt / H) * zoomU.current
     zoomRef.current = z
     c.setDimensions({ width: Math.round(W * z), height: Math.round(H * z) })
     c.setZoom(z)
     c.requestRenderAll()
   }, [])
 
+  const mudarZoom = useCallback(
+    (v: number) => {
+      zoomU.current = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(v * 100) / 100))
+      setZoomTela(zoomU.current)
+      ajustarZoom()
+    },
+    [ajustarZoom],
+  )
+
   // ---------- carregar página ----------
   const carregarJSON = async (json: string) => {
     const c = fc.current!
     carregando.current = true
-    await c.loadFromJSON(json)
+    try {
+      await c.loadFromJSON(json)
+    } catch (e) {
+      // o canvas foi descartado no meio do carregamento (troca rápida / StrictMode)
+      if (fc.current !== c) return
+      throw e
+    }
     const fontes = c.getObjects().filter(ehTexto).map((t) => t.fontFamily)
     await carregarFontes(fontes)
+    if (fc.current !== c) return
     c.getObjects().forEach((o) => {
       if (ehTexto(o)) o.initDimensions()
-      ajustarControles(o)
+      prepararObjeto(o)
       o.setCoords()
     })
     carregando.current = false
@@ -356,7 +213,9 @@ export default function Editor() {
     carregando.current = true
     c.discardActiveObject()
     await carregarFontes(m.els.flatMap((e) => (e.t === "text" ? [e.font] : [])))
+    if (fc.current !== c) return
     await montarModelo(c, m, W, H)
+    if (fc.current !== c) return
     c.getObjects().forEach((o) => {
       if (ehTexto(o)) o.initDimensions()
       o.setCoords()
@@ -390,6 +249,7 @@ export default function Editor() {
       setFundo("#ffffff")
       c.requestRenderAll()
     }
+    if (fc.current !== c) return
     reiniciarHistorico()
   }
 
@@ -397,12 +257,20 @@ export default function Editor() {
   useEffect(() => {
     Object.assign(fabric.FabricObject.ownDefaults, {
       transparentCorners: false, cornerColor: "#ffffff", cornerStrokeColor: "#1a2744", borderColor: "#1a2744",
-      cornerSize: 11, cornerStyle: "circle", padding: 4, borderScaleFactor: 1.5,
+      cornerSize: 12, touchCornerSize: 28, cornerStyle: "circle", padding: 4, borderScaleFactor: 1.5,
     })
     const c = new fabric.Canvas(canvasEl.current!, { preserveObjectStacking: true, backgroundColor: "#ffffff" })
     fc.current = c
+    // acesso para testes automatizados (somente em desenvolvimento)
+    if (process.env.NODE_ENV !== "production") (window as unknown as { __editorCanvas?: fabric.Canvas }).__editorCanvas = c
 
     const aoSelecionar = () => {
+      // itens bloqueados não entram em seleção múltipla
+      const a = c.getActiveObject()
+      if (a instanceof fabric.ActiveSelection && a.size() > 1) {
+        const bloq = a.getObjects().filter((o) => ex(o).bloqueado)
+        if (bloq.length && bloq.length < a.size()) bloq.forEach((o) => a.remove(o))
+      }
       setSel(c.getActiveObject() ?? null)
       atualizar()
     }
@@ -419,25 +287,30 @@ export default function Editor() {
       }
       registrar()
     })
+    // guias inteligentes: bordas e centros da arte, da margem e dos outros itens
     c.on("object:moving", (e) => {
       const o = e.target
       const { W, H } = dims.current
-      const lim = 8 / zoomRef.current
-      let v = false
-      let h = false
-      let p = o.getCenterPoint()
-      if (Math.abs(p.x - W / 2) < lim) {
-        o.setPositionByOrigin(new fabric.Point(W / 2, p.y), "center", "center")
-        v = true
+      o.setCoords()
+      const filhos = o instanceof fabric.ActiveSelection ? o.getObjects() : []
+      const outros = c.getObjects().filter((x) => x !== o && x.visible && !filhos.includes(x) && !ehFundoGrad(x))
+      const g = calcularGuias(o, outros, W, H, mmParaPx(MARGEM_MM), 7 / zoomRef.current)
+      if (g.dx || g.dy) {
+        o.set({ left: o.left + g.dx, top: o.top + g.dy })
+        o.setCoords()
       }
-      p = o.getCenterPoint()
-      if (Math.abs(p.y - H / 2) < lim) {
-        o.setPositionByOrigin(new fabric.Point(p.x, H / 2), "center", "center")
-        h = true
-      }
-      setGuias((g) => (g.v === v && g.h === h ? g : { v, h }))
+      setGuias((a) => (a.v.join() === g.v.join() && a.h.join() === g.h.join() ? a : { v: g.v, h: g.h }))
     })
-    c.on("mouse:up", () => setGuias({ v: false, h: false }))
+    c.on("mouse:up", () => setGuias((a) => (a.v.length || a.h.length ? { v: [], h: [] } : a)))
+    c.on("mouse:wheel", (opt) => {
+      const ev = opt.e as WheelEvent
+      if (!ev.ctrlKey && !ev.metaKey) return
+      ev.preventDefault()
+      ev.stopPropagation()
+      zoomU.current = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, zoomU.current * (ev.deltaY > 0 ? 0.9 : 1.1)))
+      setZoomTela(zoomU.current)
+      ajustarZoom()
+    })
 
     // carrega o trabalho salvo do formato inicial
     try {
@@ -485,23 +358,67 @@ export default function Editor() {
     const aoTeclar = (e: KeyboardEvent) => {
       const c = fc.current
       const alvo = e.target as HTMLElement
-      if (!c || ["INPUT", "TEXTAREA", "SELECT"].includes(alvo.tagName)) return
+      if (!c || ["INPUT", "TEXTAREA", "SELECT"].includes(alvo.tagName) || alvo.isContentEditable) return
       const o = c.getActiveObject()
       const ctrl = e.ctrlKey || e.metaKey
-      if (ctrl && e.key.toLowerCase() === "z") {
+      const k = e.key.toLowerCase()
+      if (e.key === "Escape") {
+        setMenu(null)
+        c.discardActiveObject()
+        c.requestRenderAll()
+      } else if (ctrl && k === "z") {
         e.preventDefault()
         if (e.shiftKey) refazer()
         else desfazer()
-      } else if (ctrl && e.key.toLowerCase() === "y") {
+      } else if (ctrl && k === "y") {
         e.preventDefault()
         refazer()
-      } else if (ctrl && e.key.toLowerCase() === "d" && o) {
+      } else if (ctrl && k === "c" && o) {
+        copiar()
+      } else if (ctrl && k === "x" && o) {
+        e.preventDefault()
+        copiar().then(excluir)
+      } else if (ctrl && k === "v") {
+        // o evento "paste" decide entre imagem do sistema ou itens copiados
+        colouSistema.current = false
+        setTimeout(() => {
+          if (!colouSistema.current) colar()
+        }, 60)
+      } else if (ctrl && k === "d" && o) {
         e.preventDefault()
         duplicar()
+      } else if (ctrl && k === "b" && ehTexto(o)) {
+        e.preventDefault()
+        definir({ fontWeight: o.fontWeight === "bold" ? "normal" : "bold" })
+      } else if (ctrl && k === "a") {
+        e.preventDefault()
+        selecionarTudo()
+      } else if (ctrl && k === "g") {
+        e.preventDefault()
+        if (o instanceof fabric.ActiveSelection) agrupar()
+        else if (ehGrupo(o)) desagrupar()
+      } else if (ctrl && k === "l" && e.shiftKey && o) {
+        e.preventDefault()
+        alternarBloqueio()
+      } else if (ctrl && (e.key === "]" || e.key === "}") && o) {
+        e.preventDefault()
+        ordem(e.shiftKey ? "frente" : "avancar")
+      } else if (ctrl && (e.key === "[" || e.key === "{") && o) {
+        e.preventDefault()
+        ordem(e.shiftKey ? "tras" : "recuar")
+      } else if (ctrl && (e.key === "=" || e.key === "+")) {
+        e.preventDefault()
+        mudarZoom(zoomU.current * 1.25)
+      } else if (ctrl && e.key === "-") {
+        e.preventDefault()
+        mudarZoom(zoomU.current / 1.25)
+      } else if (ctrl && e.key === "0") {
+        e.preventDefault()
+        mudarZoom(1)
       } else if ((e.key === "Delete" || e.key === "Backspace") && o) {
         e.preventDefault()
         excluir()
-      } else if (o && e.key.startsWith("Arrow")) {
+      } else if (o && e.key.startsWith("Arrow") && !ex(o).bloqueado) {
         e.preventDefault()
         const passo = e.shiftKey ? 20 : 2
         if (e.key === "ArrowLeft") o.left -= passo
@@ -513,9 +430,42 @@ export default function Editor() {
         registrarDepois()
       }
     }
+    // colar imagem copiada de outro programa (print, foto, logo)
+    const aoColar = (e: ClipboardEvent) => {
+      const alvo = e.target as HTMLElement
+      if (["INPUT", "TEXTAREA"].includes(alvo?.tagName)) return
+      const arq = [...(e.clipboardData?.items ?? [])].find((i) => i.type.startsWith("image/"))?.getAsFile()
+      if (arq) {
+        colouSistema.current = true
+        e.preventDefault()
+        inserirImagemArquivo(arq)
+      }
+    }
     window.addEventListener("keydown", aoTeclar)
-    return () => window.removeEventListener("keydown", aoTeclar)
+    window.addEventListener("paste", aoColar)
+    return () => {
+      window.removeEventListener("keydown", aoTeclar)
+      window.removeEventListener("paste", aoColar)
+    }
   })
+
+  // fecha o menu de contexto
+  useEffect(() => {
+    if (!menu) return
+    const fechar = (e: Event) => {
+      if ((e.target as HTMLElement)?.closest?.("[data-menu-contexto]")) return
+      setMenu(null)
+    }
+    const fecharSempre = () => setMenu(null)
+    document.addEventListener("pointerdown", fechar)
+    window.addEventListener("scroll", fecharSempre, true)
+    window.addEventListener("resize", fecharSempre)
+    return () => {
+      document.removeEventListener("pointerdown", fechar)
+      window.removeEventListener("scroll", fecharSempre, true)
+      window.removeEventListener("resize", fecharSempre)
+    }
+  }, [menu])
 
   // ---------- ações ----------
   const desfazer = async () => {
@@ -544,7 +494,7 @@ export default function Editor() {
     const c = fc.current!
     const { W, H } = dims.current
     if (centralizar) o.setPositionByOrigin(new fabric.Point(W / 2, H / 2), "center", "center")
-    ajustarControles(o)
+    prepararObjeto(o)
     c.add(o)
     c.setActiveObject(o)
     o.setCoords()
@@ -606,7 +556,11 @@ export default function Editor() {
         o = new fabric.Line([0, 0, s * 1.4, 0], { stroke: ink, strokeWidth: sw, strokeDashArray: [sw * 3, sw * 2] })
         break
       }
-      default: o = new fabric.Line([0, 0, s * 1.4, 0], { stroke: ink, strokeWidth: Math.max(4, s * 0.025) })
+      case "linha": o = new fabric.Line([0, 0, s * 1.4, 0], { stroke: ink, strokeWidth: Math.max(4, s * 0.025) }); break
+      default:
+        // qualquer forma desenhada nova em PATHS
+        if (tipo in PATHS) o = caminho(tipo as keyof typeof PATHS, s * 1.3, s, { fill: cor })
+        else o = new fabric.Line([0, 0, s * 1.4, 0], { stroke: ink, strokeWidth: Math.max(4, s * 0.025) })
     }
     adicionar(o, centro)
   }
@@ -624,7 +578,7 @@ export default function Editor() {
       const o = await construir(el, bw, bh, corContraste())
       o.set({ left: o.left + ox, top: o.top + oy })
       if (ehTexto(o)) o.initDimensions()
-      ajustarControles(o)
+      prepararObjeto(o)
       o.setCoords()
       c.add(o)
       objs.push(o)
@@ -639,50 +593,43 @@ export default function Editor() {
     adicionar(await criarIcone(id, corContraste(), Math.min(W, H) * 0.12))
   }
 
-  const enviarImagem = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const arquivo = e.target.files?.[0]
-    e.target.value = ""
-    if (!arquivo) return
-    const leitor = new FileReader()
-    leitor.onload = () => {
-      const img = new Image()
-      img.onload = async () => {
-        // reduz imagens muito grandes para o editor continuar leve
-        const max = 1600
-        const esc = Math.min(1, max / Math.max(img.width, img.height))
-        const cv = document.createElement("canvas")
-        cv.width = Math.round(img.width * esc)
-        cv.height = Math.round(img.height * esc)
-        cv.getContext("2d")!.drawImage(img, 0, 0, cv.width, cv.height)
-        const tipo = arquivo.type === "image/jpeg" ? "image/jpeg" : "image/png"
-        const fimg = await fabric.FabricImage.fromURL(cv.toDataURL(tipo, 0.92))
-        const { W, H } = dims.current
-        fimg.scale(Math.min((W * 0.5) / fimg.width, (H * 0.5) / fimg.height))
-        adicionar(fimg)
-      }
-      img.src = String(leitor.result)
-    }
-    leitor.readAsDataURL(arquivo)
-  }
-
-  const lerImagem = (arquivo: File) =>
-    new Promise<string>((ok) => {
+  const lerImagem = (arquivo: Blob, max: number) =>
+    new Promise<string>((ok, falha) => {
       const leitor = new FileReader()
+      leitor.onerror = falha
       leitor.onload = () => {
         const img = new Image()
+        img.onerror = falha
         img.onload = () => {
-          const max = 2400
+          // reduz imagens muito grandes para o editor continuar leve
           const esc = Math.min(1, max / Math.max(img.width, img.height))
           const cv = document.createElement("canvas")
           cv.width = Math.round(img.width * esc)
           cv.height = Math.round(img.height * esc)
           cv.getContext("2d")!.drawImage(img, 0, 0, cv.width, cv.height)
-          ok(cv.toDataURL(arquivo.type === "image/png" ? "image/png" : "image/jpeg", 0.92))
+          ok(cv.toDataURL(arquivo.type === "image/jpeg" ? "image/jpeg" : "image/png", 0.92))
         }
         img.src = String(leitor.result)
       }
       leitor.readAsDataURL(arquivo)
     })
+
+  const inserirImagemArquivo = async (arquivo: Blob) => {
+    try {
+      const fimg = await fabric.FabricImage.fromURL(await lerImagem(arquivo, 1600))
+      const { W, H } = dims.current
+      fimg.scale(Math.min((W * 0.5) / fimg.width, (H * 0.5) / fimg.height))
+      adicionar(fimg)
+    } catch {
+      avisar("Não foi possível abrir essa imagem.")
+    }
+  }
+
+  const enviarImagem = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const arquivo = e.target.files?.[0]
+    e.target.value = ""
+    if (arquivo) inserirImagemArquivo(arquivo)
+  }
 
   const enviarFundo = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const arquivo = e.target.files?.[0]
@@ -690,13 +637,14 @@ export default function Editor() {
     if (!arquivo) return
     const c = fc.current!
     const { W, H } = dims.current
-    const img = await fabric.FabricImage.fromURL(await lerImagem(arquivo))
+    const img = await fabric.FabricImage.fromURL(await lerImagem(arquivo, 2400))
     const esc = Math.max(W / img.width, H / img.height)
     img.set({ scaleX: esc, scaleY: esc, name: "fundo" } as Partial<fabric.FabricObject>)
     img.setPositionByOrigin(new fabric.Point(W / 2, H / 2), "center", "center")
-    ajustarControles(img)
+    prepararObjeto(img)
     c.add(img)
-    c.sendObjectToBack(img)
+    // fica logo acima do fundo degradê, se existir
+    c.moveObjectTo(img, c.getObjects().some(ehFundoGrad) ? 1 : 0)
     c.setActiveObject(img)
     img.setCoords()
     c.requestRenderAll()
@@ -730,17 +678,40 @@ export default function Editor() {
     const img = await fabric.FabricImage.fromURL(url)
     const { W, H } = dims.current
     img.scaleToHeight(Math.min(W, H) * 0.45)
+    img.set({ name: "qr" } as Partial<fabric.FabricObject>)
     adicionar(img)
+  }
+
+  // ---------- fundo ----------
+  const tirarDegrade = () => {
+    const c = fc.current!
+    c.getObjects().filter(ehFundoGrad).forEach((o) => c.remove(o))
   }
 
   const mudarFundo = (cor: string) => {
     const c = fc.current!
+    tirarDegrade()
     c.backgroundColor = cor
     setFundo(cor)
     c.requestRenderAll()
     registrarDepois()
   }
 
+  const aplicarDegradeFundo = (a: string, b: string, dir: "v" | "h" | "d" | "r") => {
+    const c = fc.current!
+    const { W, H } = dims.current
+    setGrad({ a, b, dir })
+    tirarDegrade()
+    const r = new fabric.Rect({ left: 0, top: 0, width: W, height: H, strokeWidth: 0, fill: degrade([a, b], dir), name: "fundo-grad" } as Partial<fabric.RectProps>)
+    prepararObjeto(r)
+    c.insertAt(0, r)
+    c.backgroundColor = a
+    setFundo(a)
+    c.requestRenderAll()
+    registrar()
+  }
+
+  // ---------- edição do item ----------
   const definir = async (props: Record<string, unknown>) => {
     const c = fc.current!
     const o = c.getActiveObject()
@@ -758,68 +729,187 @@ export default function Editor() {
     const o = fc.current!.getActiveObject()
     if (!o) return
     pintarIcone(o, cor)
-    fc.current!.requestRenderAll()
-    registrarDepois()
-    atualizar()
+    mudou()
   }
 
   const excluir = () => {
     const c = fc.current!
     const objs = c.getActiveObjects()
     if (objs.some((o) => (o as fabric.Textbox).isEditing)) return
-    objs.forEach((o) => c.remove(o))
+    const livres = objs.filter((o) => !ex(o).bloqueado)
+    if (!livres.length) {
+      if (objs.length) avisar("Item bloqueado: desbloqueie para excluir.")
+      return
+    }
     c.discardActiveObject()
+    livres.forEach((o) => c.remove(o))
     c.requestRenderAll()
+    registrar()
+  }
+
+  /** pega os objetos selecionados em coordenadas absolutas */
+  const soltarSelecao = () => {
+    const c = fc.current!
+    const ativo = c.getActiveObject()
+    const objs = c.getActiveObjects()
+    if (ativo instanceof fabric.ActiveSelection) c.discardActiveObject()
+    return { objs, multi: ativo instanceof fabric.ActiveSelection }
+  }
+
+  const selecionar = (objs: fabric.FabricObject[]) => {
+    const c = fc.current!
+    if (!objs.length) return
+    c.setActiveObject(objs.length === 1 ? objs[0] : new fabric.ActiveSelection(objs, { canvas: c }))
+    c.requestRenderAll()
+  }
+
+  const inserirCopias = async (fontes: fabric.FabricObject[], desloc: number) => {
+    const c = fc.current!
+    c.discardActiveObject()
+    const copias: fabric.FabricObject[] = []
+    for (const o of fontes) {
+      const cp = await o.clone(EXTRA)
+      cp.set({ left: o.left + desloc, top: o.top + desloc })
+      prepararObjeto(cp)
+      c.add(cp)
+      copias.push(cp)
+    }
+    selecionar(copias)
     registrar()
   }
 
   const duplicar = async () => {
+    const { objs } = soltarSelecao()
+    if (!objs.length) return
+    await inserirCopias(objs, 30)
+  }
+
+  const copiar = async () => {
+    const { objs, multi } = soltarSelecao()
+    if (!objs.length) return
+    prancheta.current = await Promise.all(objs.map((o) => o.clone(EXTRA)))
+    colagens.current = 0
+    if (multi) selecionar(objs)
+    avisar(objs.length > 1 ? `${objs.length} itens copiados` : "Item copiado")
+  }
+
+  const colar = async () => {
+    if (!prancheta.current.length) return
+    colagens.current++
+    await inserirCopias(prancheta.current, 30 * colagens.current)
+  }
+
+  const selecionarTudo = () => {
+    const c = fc.current!
+    const objs = c.getObjects().filter((o) => o.visible && o.selectable && !ex(o).bloqueado)
+    c.discardActiveObject()
+    selecionar(objs)
+    atualizar()
+  }
+
+  const ordem = (d: Ordem) => {
+    const c = fc.current!
+    const o = c.getActiveObject()
+    if (!o) return
+    if (d === "frente") c.bringObjectToFront(o)
+    if (d === "tras") {
+      c.sendObjectToBack(o)
+      // o degradê de fundo continua sempre atrás de tudo
+      const g = c.getObjects().find(ehFundoGrad)
+      if (g && g !== o) c.sendObjectToBack(g)
+    }
+    if (d === "avancar") c.bringObjectForward(o)
+    if (d === "recuar") c.sendObjectBackwards(o)
+    c.requestRenderAll()
+    registrar()
+  }
+
+  const alinharSel = (a: Alinhamento) => {
+    const c = fc.current!
+    const { W, H } = dims.current
+    alinhar(c, W, H, a)
+    registrar()
+  }
+
+  const distribuirSel = (e: "h" | "v") => {
+    distribuir(fc.current!, e)
+    registrar()
+  }
+
+  const inverter = (eixo: "x" | "y") => {
+    const c = fc.current!
+    const o = c.getActiveObject()
+    if (!o) return
+    if (eixo === "x") o.set("flipX", !o.flipX)
+    else o.set("flipY", !o.flipY)
+    c.requestRenderAll()
+    registrar()
+  }
+
+  const alternarBloqueio = () => {
     const c = fc.current!
     const objs = c.getActiveObjects()
     if (!objs.length) return
+    const travar = !objs.every((o) => ex(o).bloqueado)
+    objs.forEach((o) => definirBloqueio(o, travar))
+    c.requestRenderAll()
+    registrar()
+  }
+
+  const agrupar = () => {
+    const c = fc.current!
+    const ativo = c.getActiveObject()
+    if (!(ativo instanceof fabric.ActiveSelection) || ativo.size() < 2) return
+    const todos = c.getObjects()
+    const objs = ativo.getObjects().slice().sort((a, b) => todos.indexOf(a) - todos.indexOf(b))
+    const topo = todos.indexOf(objs[objs.length - 1])
     c.discardActiveObject()
-    const copias: fabric.FabricObject[] = []
-    for (const o of objs) {
-      const cp = await o.clone(EXTRA)
-      cp.set({ left: o.left + 30, top: o.top + 30 })
-      ajustarControles(cp)
-      c.add(cp)
-      copias.push(cp)
-    }
-    c.setActiveObject(copias.length === 1 ? copias[0] : new fabric.ActiveSelection(copias, { canvas: c }))
+    objs.forEach((o) => c.remove(o))
+    const g = new fabric.Group(objs)
+    c.insertAt(Math.max(0, topo - objs.length + 1), g)
+    c.setActiveObject(g)
     c.requestRenderAll()
     registrar()
   }
 
-  const camada = (dir: "frente" | "tras") => {
+  const desagrupar = () => {
     const c = fc.current!
-    const o = c.getActiveObject()
-    if (!o) return
-    if (dir === "frente") c.bringObjectToFront(o)
-    else c.sendObjectToBack(o)
-    c.requestRenderAll()
-    registrar()
-  }
-
-  const centralizar = (eixo: "h" | "v") => {
-    const c = fc.current!
-    const o = c.getActiveObject()
-    if (!o) return
-    const { W, H } = dims.current
-    const p = o.getCenterPoint()
-    o.setPositionByOrigin(new fabric.Point(eixo === "h" ? W / 2 : p.x, eixo === "v" ? H / 2 : p.y), "center", "center")
-    o.setCoords()
-    c.requestRenderAll()
+    const g = c.getActiveObject()
+    if (!ehGrupo(g)) return
+    const idx = c.getObjects().indexOf(g)
+    c.discardActiveObject()
+    const objs = g.removeAll()
+    c.remove(g)
+    objs.forEach((o, i) => {
+      prepararObjeto(o)
+      c.insertAt(idx + i, o)
+      o.setCoords()
+    })
+    selecionar(objs)
     registrar()
   }
 
   const editarTexto = () => {
     const o = fc.current!.getActiveObject()
-    if (ehTexto(o)) {
+    if (ehTexto(o) && o.editable) {
       o.enterEditing()
       o.selectAll()
       fc.current!.requestRenderAll()
     }
+  }
+
+  const alternarMaiusculas = () => {
+    const o = fc.current!.getActiveObject()
+    if (!ehTexto(o)) return
+    const t = o.text
+    if (t === t.toUpperCase() && t !== t.toLowerCase()) {
+      const orig = ex(o).textoOrig
+      o.set({ text: orig && orig.toUpperCase() === t ? orig : t.toLowerCase(), textoOrig: undefined } as Partial<fabric.Textbox>)
+    } else {
+      o.set({ text: t.toUpperCase(), textoOrig: t } as Partial<fabric.Textbox>)
+    }
+    o.initDimensions()
+    mudou()
   }
 
   const trocarFormato = async (f: FormatoId) => {
@@ -853,30 +943,36 @@ export default function Editor() {
     registrar()
   }
 
-  // ---------- exportação ----------
-  const renderizar = async (json: string) => {
-    const { W, H } = dims.current
-    const el = document.createElement("canvas")
-    const sc = new fabric.StaticCanvas(el, { width: W, height: H })
-    await sc.loadFromJSON(json)
-    await carregarFontes(sc.getObjects().filter(ehTexto).map((t) => t.fontFamily))
-    sc.getObjects().forEach((o) => ehTexto(o) && o.initDimensions())
-    sc.renderAll()
-    const url = sc.toDataURL({ format: "png", multiplier: 1 })
-    sc.dispose()
-    return url
+  // ---------- menu de contexto ----------
+  const abrirMenu = (e: React.MouseEvent) => {
+    e.preventDefault()
+    const c = fc.current
+    if (!c) return
+    const alvo = c.findTarget(e.nativeEvent as unknown as fabric.TPointerEvent)
+    if (alvo && !c.getActiveObjects().includes(alvo) && alvo !== c.getActiveObject()) {
+      c.setActiveObject(alvo)
+      c.requestRenderAll()
+    } else if (!alvo) {
+      c.discardActiveObject()
+      c.requestRenderAll()
+    }
+    atualizar()
+    const w = 230
+    const h = 380
+    setMenu({ x: Math.min(e.clientX, window.innerWidth - w - 8), y: Math.max(8, Math.min(e.clientY, window.innerHeight - h - 8)) })
   }
 
-  const baixarPNG = async () => {
+  // ---------- exportação ----------
+  const nomeArquivo = (ext: string, l?: Lado) => `arte-${formato}${l ? "-" + l : ""}.${ext}`
+
+  const baixarImagem = async (tipo: "png" | "jpeg") => {
     setOcupado(true)
     try {
       fc.current!.discardActiveObject()
       registrar()
-      const url = await renderizar(serializar())
-      const a = document.createElement("a")
-      a.href = url
-      a.download = `arte-${formato}-${lado}.png`
-      a.click()
+      const { W, H } = dims.current
+      const cv = await renderizarPagina(serializar(), W, H)
+      baixar(paraArquivo(cv, tipo), nomeArquivo(tipo === "png" ? "png" : "jpg", lado))
     } finally {
       setOcupado(false)
     }
@@ -888,28 +984,73 @@ export default function Editor() {
       fc.current!.discardActiveObject()
       registrar()
       const { mmW, mmH } = fmt
-      const orient = mmW > mmH ? "landscape" : "portrait"
-      const pdf = new jsPDF({ orientation: orient, unit: "mm", format: [mmW, mmH] })
-      pdf.addImage(await renderizar(paginas.current.frente ?? serializar()), "PNG", 0, 0, mmW, mmH)
+      const { W, H } = dims.current
+      const bpx = sangria ? mmParaPx(3) : 0
+      const bmm = (bpx / 300) * 25.4
+      const off = marcas ? 3 + 6 : sangria ? 3 : 0 // distância da borda da página até o corte (mm)
+      const pw = mmW + 2 * off
+      const ph = mmH + 2 * off
+      const orient = pw > ph ? "landscape" : "portrait"
+      const pdf = new jsPDF({ orientation: orient, unit: "mm", format: [pw, ph] })
+      const pagina = async (json: string) => {
+        const cv = await renderizarPagina(json, W, H, bpx)
+        pdf.addImage(cv.toDataURL("image/png"), "PNG", off - bmm, off - bmm, mmW + 2 * bmm, mmH + 2 * bmm)
+        if (marcas) marcasDeCorte(pdf, off, off, mmW, mmH, 3.5, 4.5)
+      }
+      await pagina(paginas.current.frente ?? serializar())
       const verso = paginas.current.verso
       if (verso && !vazia(verso)) {
-        pdf.addPage([mmW, mmH], orient)
-        pdf.addImage(await renderizar(verso), "PNG", 0, 0, mmW, mmH)
+        pdf.addPage([pw, ph], orient)
+        await pagina(verso)
       }
-      pdf.save(`arte-${formato}.pdf`)
+      pdf.save(nomeArquivo("pdf"))
     } finally {
       setOcupado(false)
     }
   }
 
+  const salvarProjeto = () => {
+    registrar()
+    const dados = { app: "editor-arte-rio-claro", versao: 2, formato, paginas: paginas.current, salvoEm: new Date().toISOString() }
+    const url = URL.createObjectURL(new Blob([JSON.stringify(dados)], { type: "application/json" }))
+    baixar(url, `projeto-${formato}.json`)
+    setTimeout(() => URL.revokeObjectURL(url), 2000)
+    avisar("Projeto salvo no seu computador")
+  }
+
+  const abrirProjeto = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const arq = e.target.files?.[0]
+    e.target.value = ""
+    if (!arq) return
+    try {
+      const dados = JSON.parse(await arq.text())
+      const f = dados.formato as FormatoId
+      if (!FORMATOS[f] || !dados.paginas || typeof dados.paginas !== "object") throw new Error("inválido")
+      paginas.current = { frente: dados.paginas.frente ?? null, verso: dados.paginas.verso ?? null }
+      formatoRef.current = f
+      persistir()
+      setFormato(f)
+      setLado("frente")
+      await abrir(f, "frente")
+      avisar("Projeto aberto")
+    } catch {
+      avisar("Arquivo de projeto inválido")
+    }
+  }
+
   // ---------- interface ----------
-  const o = sel
-  const ativo = fc.current?.getActiveObject() ?? null
+  const c = fc.current
+  const ativo = c?.getActiveObject() ?? null
+  const ativos = c?.getActiveObjects() ?? []
   const multiplo = ativo instanceof fabric.ActiveSelection
+  const bloqueado = !!ativo && ativos.length > 0 && ativos.every((x) => ex(x).bloqueado)
   const tamanhoPt = ehTexto(ativo) ? Math.round(pxParaPt(ativo.fontSize * ativo.scaleY) * 2) / 2 : 0
-  const textoPequeno = !!fc.current?.getObjects().some((x) => ehTexto(x) && pxParaPt(x.fontSize * x.scaleY) < 6)
+  const textoPequeno = !!c?.getObjects().some((x) => ehTexto(x) && x.visible && pxParaPt(x.fontSize * x.scaleY) < 6)
   const temVerso = !vazia(paginas.current.verso)
+  const vazio = !!c && c.getObjects().length === 0
   const msgWhats = `Olá! Criei uma arte no editor do site (${fmt.nome} ${fmt.medida}${temVerso ? ", frente e verso" : ", só frente"}) e quero imprimir. Vou enviar o PDF por aqui.`
+  const docCores = () => (c ? coresDoDocumento(c) : [])
+  const { W, H } = dims.current
 
   const abas: { id: Aba; nome: string; icone: React.ReactNode }[] = [
     { id: "modelos", nome: "Modelos", icone: <LayoutTemplate className="h-5 w-5" /> },
@@ -917,13 +1058,21 @@ export default function Editor() {
     { id: "elementos", nome: "Elementos", icone: <Shapes className="h-5 w-5" /> },
     { id: "imagens", nome: "Imagens", icone: <ImageIcon className="h-5 w-5" /> },
     { id: "fundo", nome: "Fundo", icone: <PaintBucket className="h-5 w-5" /> },
+    { id: "camadas", nome: "Camadas", icone: <Layers className="h-5 w-5" /> },
   ]
 
-  const botao = (ligado = false) =>
-    `inline-flex h-9 items-center justify-center gap-1.5 rounded-md border px-2.5 text-sm disabled:opacity-40 ${
-      ligado ? "border-[#1a2744] bg-[#1a2744] text-white" : "bg-white text-[#1a2744] hover:bg-slate-100"
-    }`
-  const btn = botao()
+  const btn = classeBtn()
+  const sep = <span className="mx-0.5 hidden h-7 w-px bg-slate-200 sm:block" />
+  const IconeAlinhamento = ehTexto(ativo)
+    ? { left: AlignLeft, center: AlignCenter, right: AlignRight, justify: AlignJustify }[ativo.textAlign as "left"] ?? AlignLeft
+    : AlignLeft
+  const proximoAlinhamento = (a: string) => ({ left: "center", center: "right", right: "justify", justify: "left" })[a] ?? "left"
+
+  const itemMenu = "flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm text-[#1a2744] hover:bg-slate-100 disabled:opacity-40"
+  const acaoMenu = (fn: () => unknown) => () => {
+    setMenu(null)
+    fn()
+  }
 
   return (
     <div className="overflow-hidden rounded-2xl border bg-white shadow-sm">
@@ -935,7 +1084,7 @@ export default function Editor() {
         <select
           value={formato}
           onChange={(e) => trocarFormato(e.target.value as FormatoId)}
-          className="h-9 rounded-md border-0 bg-white/10 px-2 text-sm text-white [&>option]:text-black"
+          className="h-10 rounded-md border-0 bg-white/10 px-2 text-sm text-white [&>option]:text-black"
           aria-label="Formato"
         >
           {(Object.keys(FORMATOS) as FormatoId[]).map((f) => (
@@ -949,17 +1098,33 @@ export default function Editor() {
             <button
               key={l}
               onClick={() => trocarLado(l)}
-              className={`h-8 rounded px-3 text-sm capitalize ${lado === l ? "bg-[#F5D000] font-semibold text-[#1a2744]" : "text-white/80 hover:text-white"}`}
+              className={`h-9 rounded px-3 text-sm capitalize ${lado === l ? "bg-[#F5D000] font-semibold text-[#1a2744]" : "text-white/80 hover:text-white"}`}
             >
               {l}
             </button>
           ))}
         </div>
         <div className="ml-auto flex items-center gap-1">
-          <button onClick={desfazer} disabled={hist.current.i <= 0} className="rounded p-2 hover:bg-white/10 disabled:opacity-30" aria-label="Desfazer" title="Desfazer (Ctrl+Z)">
+          <Popover
+            dica="Atalhos de teclado"
+            largura={300}
+            className="!h-10 !border-0 !bg-transparent !text-white hover:!bg-white/10"
+            rotulo={<Keyboard className="h-5 w-5" />}
+          >
+            <p className="mb-2 text-sm font-semibold">Atalhos de teclado</p>
+            <dl className="space-y-1.5 text-xs">
+              {ATALHOS.map(([k, d]) => (
+                <div key={k} className="flex justify-between gap-3">
+                  <dt><kbd className="rounded border bg-slate-50 px-1.5 py-0.5 font-sans">{k}</kbd></dt>
+                  <dd className="text-right text-slate-600">{d}</dd>
+                </div>
+              ))}
+            </dl>
+          </Popover>
+          <button onClick={desfazer} disabled={hist.current.i <= 0} className="rounded p-2.5 hover:bg-white/10 disabled:opacity-30" aria-label="Desfazer" title="Desfazer (Ctrl+Z)">
             <Undo2 className="h-5 w-5" />
           </button>
-          <button onClick={refazer} disabled={hist.current.i >= hist.current.pilha.length - 1} className="rounded p-2 hover:bg-white/10 disabled:opacity-30" aria-label="Refazer" title="Refazer (Ctrl+Y)">
+          <button onClick={refazer} disabled={hist.current.i >= hist.current.pilha.length - 1} className="rounded p-2.5 hover:bg-white/10 disabled:opacity-30" aria-label="Refazer" title="Refazer (Ctrl+Y)">
             <Redo2 className="h-5 w-5" />
           </button>
         </div>
@@ -967,12 +1132,13 @@ export default function Editor() {
 
       <div className="flex flex-col lg:flex-row">
         {/* Abas laterais */}
-        <nav className="order-2 flex border-t bg-slate-50 lg:order-1 lg:w-20 lg:flex-col lg:border-r lg:border-t-0">
+        <nav className="order-2 flex border-t bg-slate-50 lg:order-1 lg:w-20 lg:flex-col lg:border-r lg:border-t-0" aria-label="Painéis do editor">
           {abas.map((a) => (
             <button
               key={a.id}
               onClick={() => setAba(a.id)}
-              className={`flex flex-1 flex-col items-center gap-1 px-1 py-3 text-[11px] font-medium lg:flex-none ${aba === a.id ? "bg-white text-[#1a2744]" : "text-slate-500 hover:text-[#1a2744]"}`}
+              aria-current={aba === a.id}
+              className={`flex min-h-14 flex-1 flex-col items-center justify-center gap-1 px-0.5 py-2 text-[10px] font-medium sm:text-[11px] lg:flex-none lg:py-3 ${aba === a.id ? "bg-white text-[#1a2744]" : "text-slate-500 hover:text-[#1a2744]"}`}
             >
               {a.icone}
               {a.nome}
@@ -981,7 +1147,7 @@ export default function Editor() {
         </nav>
 
         {/* Painel da aba */}
-        <aside className="order-3 max-h-[420px] overflow-y-auto border-t p-4 lg:order-2 lg:max-h-[calc(62vh+120px)] lg:w-72 lg:border-r lg:border-t-0">
+        <aside className="order-3 max-h-[460px] overflow-y-auto border-t p-4 lg:order-2 lg:max-h-[calc(62vh+170px)] lg:w-72 lg:border-r lg:border-t-0">
           {aba === "modelos" && (
             <div className="space-y-3">
               <p className="text-sm font-semibold text-[#1a2744]">Modelos para a {lado}</p>
@@ -1021,7 +1187,10 @@ export default function Editor() {
                   </button>
                 ))}
               </div>
-              <p className="pt-2 text-xs text-slate-500">Clique duas vezes num texto para editar. Use a barra acima da arte para trocar fonte, tamanho e cor.</p>
+              <p className="pt-2 text-xs text-slate-500">
+                Clique duas vezes num texto para editar. Na barra acima da arte você troca fonte, tamanho, cor, espaçamento e aplica
+                efeitos (sombra, contorno, neon, eco, realce).
+              </p>
             </div>
           )}
 
@@ -1032,7 +1201,7 @@ export default function Editor() {
                 <div className="grid grid-cols-4 gap-2">
                   {FORMAS.map((f) => (
                     <button key={f.id} onClick={() => adicionarForma(f.id)} title={f.nome} aria-label={f.nome} className="flex h-12 items-center justify-center rounded-md border hover:bg-slate-50">
-                      <svg viewBox="0 0 40 30" className="h-7 w-9" fill="#1a2744" stroke="#1a2744" dangerouslySetInnerHTML={{ __html: PREV_FORMAS[f.id] ?? "" }} />
+                      <svg viewBox="0 0 40 30" className="h-7 w-9" fill="#1a2744" stroke="#1a2744" dangerouslySetInnerHTML={{ __html: PREV_FORMAS[f.id] ?? previaPath(f.id) }} />
                     </button>
                   ))}
                 </div>
@@ -1040,13 +1209,13 @@ export default function Editor() {
               <div>
                 <p className="mb-2 text-sm font-semibold text-[#1a2744]">Ícones</p>
                 <label className="relative mb-2 block">
-                  <Search className="pointer-events-none absolute left-2 top-2.5 h-4 w-4 text-slate-400" />
-                  <input value={buscaIcone} onChange={(e) => setBuscaIcone(e.target.value)} placeholder="Buscar: carro, pet, café…" className="h-9 w-full rounded-md border pl-8 pr-2 text-sm" />
+                  <Search className="pointer-events-none absolute left-2 top-3 h-4 w-4 text-slate-400" />
+                  <input value={buscaIcone} onChange={(e) => setBuscaIcone(e.target.value)} placeholder="Buscar: carro, pet, café…" className="h-10 w-full rounded-md border pl-8 pr-2 text-sm" />
                 </label>
                 {GRUPOS_ICONES.map((g) => {
-                  const termo = buscaIcone.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+                  const termo = buscaIcone.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
                   const lista = Object.entries(ICONES).filter(
-                    ([, ic]) => ic.grupo === g && (!termo || ic.nome.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(termo)),
+                    ([, ic]) => ic.grupo === g && (!termo || ic.nome.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").includes(termo)),
                   )
                   if (!lista.length) return null
                   return (
@@ -1097,25 +1266,30 @@ export default function Editor() {
                   className="w-full resize-y rounded-md border bg-slate-50 p-2 font-mono text-[11px] leading-snug text-slate-700"
                   aria-label="Prompt para criação de fundos"
                 />
-                <button onClick={copiarPrompt} className={`${botao(copiado)} mt-2 w-full`}>
+                <button onClick={copiarPrompt} className={`${classeBtn(copiado)} mt-2 w-full`}>
                   <ClipboardCopy className="h-4 w-4" /> {copiado ? "Prompt copiado!" : "Copiar prompt"}
                 </button>
                 <p className="mt-2 text-xs text-slate-500">Cole na IA de imagens (ChatGPT, Gemini, etc.) e preencha os campos entre colchetes.</p>
               </div>
 
+              <PainelPrompts formato={formato} />
+
               <div>
                 <p className="mb-2 text-sm font-semibold text-[#1a2744]">Logo ou foto</p>
                 <label className={`${btn} w-full cursor-pointer py-4`}>
                   <Upload className="h-4 w-4" /> Enviar imagem
-                  <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={enviarImagem} className="sr-only" />
+                  <input ref={imagemRef} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={enviarImagem} className="sr-only" />
                 </label>
-                <p className="mt-2 text-xs text-slate-500">Use imagens nítidas. Logo com fundo transparente (PNG) fica melhor.</p>
+                <p className="mt-2 text-xs text-slate-500">
+                  Use imagens nítidas. Logo com fundo transparente (PNG) fica melhor. Você também pode colar uma imagem com Ctrl+V. Depois de
+                  inserir, use a barra acima da arte para filtros, recorte em círculo, cantos arredondados e borda.
+                </p>
               </div>
               <div>
                 <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-[#1a2744]"><QrCode className="h-4 w-4" /> QR code</p>
-                <input value={qrTexto} onChange={(e) => setQrTexto(e.target.value)} placeholder="Link, WhatsApp, Instagram…" className="mb-2 h-9 w-full rounded-md border px-2 text-sm" />
+                <input value={qrTexto} onChange={(e) => setQrTexto(e.target.value)} placeholder="Link, WhatsApp, Instagram…" className="mb-2 h-10 w-full rounded-md border px-2 text-sm" />
                 <div className="flex gap-2">
-                  <input type="color" value={qrCor} onChange={(e) => setQrCor(e.target.value)} className="h-9 w-12 cursor-pointer rounded border" aria-label="Cor do QR code" />
+                  <input type="color" value={qrCor} onChange={(e) => setQrCor(e.target.value)} className="h-10 w-12 cursor-pointer rounded border" aria-label="Cor do QR code" />
                   <button onClick={adicionarQR} className={`${btn} flex-1`}>Adicionar QR code</button>
                 </div>
                 <p className="mt-2 text-xs text-slate-500">Para o WhatsApp, use https://wa.me/55 + DDD + número.</p>
@@ -1124,106 +1298,177 @@ export default function Editor() {
           )}
 
           {aba === "fundo" && (
-            <div>
-              <p className="mb-2 text-sm font-semibold text-[#1a2744]">Cor de fundo</p>
-              <div className="grid grid-cols-6 gap-2">
-                {CORES.map((c) => (
-                  <button key={c} onClick={() => mudarFundo(c)} aria-label={c} className={`h-9 w-9 rounded-full border ${fundo.toLowerCase() === c.toLowerCase() ? "ring-2 ring-[#1a2744] ring-offset-2" : ""}`} style={{ background: c }} />
-                ))}
+            <div className="space-y-5" data-testid="aba-fundo">
+              <div>
+                <p className="mb-2 text-sm font-semibold text-[#1a2744]">Cor de fundo</p>
+                <PainelCor valor={fundo} aoMudar={mudarFundo} coresDoc={docCores()} />
               </div>
-              <label className="mt-4 flex items-center gap-2 text-sm">
-                <input type="color" value={fundo} onChange={(e) => mudarFundo(e.target.value)} className="h-9 w-12 cursor-pointer rounded border" />
-                Outra cor
-              </label>
+              <div>
+                <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-[#1a2744]"><Blend className="h-4 w-4" /> Degradê</p>
+                <div className="mb-3 grid grid-cols-4 gap-2">
+                  {DEGRADES.map(([a, b]) => (
+                    <button
+                      key={a + b}
+                      onClick={() => aplicarDegradeFundo(a, b, grad.dir)}
+                      aria-label={`Degradê ${a} para ${b}`}
+                      className="h-10 rounded-md border"
+                      style={{ background: `linear-gradient(135deg, ${a}, ${b})` }}
+                    />
+                  ))}
+                </div>
+                <div className="flex items-center gap-2">
+                  <input type="color" value={grad.a} onChange={(e) => setGrad({ ...grad, a: e.target.value })} className="h-10 w-12 cursor-pointer rounded border" aria-label="Primeira cor do degradê" />
+                  <input type="color" value={grad.b} onChange={(e) => setGrad({ ...grad, b: e.target.value })} className="h-10 w-12 cursor-pointer rounded border" aria-label="Segunda cor do degradê" />
+                  <div className="h-10 flex-1 rounded-md border" style={{ background: grad.dir === "r" ? `radial-gradient(circle, ${grad.a}, ${grad.b})` : `linear-gradient(${grad.dir === "v" ? "180deg" : grad.dir === "h" ? "90deg" : "135deg"}, ${grad.a}, ${grad.b})` }} />
+                </div>
+                <div className="mt-2 grid grid-cols-4 gap-1.5">
+                  {([["v", "↓ Vertical"], ["h", "→ Horizontal"], ["d", "↘ Diagonal"], ["r", "◎ Radial"]] as const).map(([d, nome]) => (
+                    <button key={d} onClick={() => setGrad({ ...grad, dir: d })} className={`${classeBtn(grad.dir === d)} px-1 text-[11px]`}>{nome}</button>
+                  ))}
+                </div>
+                <button onClick={() => aplicarDegradeFundo(grad.a, grad.b, grad.dir)} className={`${btn} mt-2 w-full`}>Aplicar degradê no fundo</button>
+                {c?.getObjects().some(ehFundoGrad) && (
+                  <button onClick={() => { tirarDegrade(); c.requestRenderAll(); registrar() }} className="mt-2 w-full text-xs text-slate-500 underline">Remover degradê</button>
+                )}
+              </div>
             </div>
           )}
+
+          {aba === "camadas" && <PainelCamadas c={c} ativos={ativos} aoMudar={() => { setSel(c?.getActiveObject() ?? null); registrar() }} />}
         </aside>
 
         {/* Área de trabalho */}
         <div className="order-1 min-w-0 flex-1 lg:order-3">
-          {/* Barra de propriedades do item selecionado */}
-          <div className="flex min-h-[52px] flex-wrap items-center gap-1.5 border-b bg-white px-3 py-2">
-            {!o && <span className="text-sm text-slate-500">Clique num item da arte para editar. Arraste para mover.</span>}
-
-            {o && ehTexto(ativo) && (
+          {/* Barra contextual do item selecionado */}
+          <div className="flex min-h-[58px] flex-wrap items-center gap-1.5 border-b bg-white px-3 py-2" data-testid="barra-contextual">
+            {!ativo && (
               <>
-                <button onClick={editarTexto} className={btn} title="Editar texto"><Pencil className="h-4 w-4" /></button>
+                <span className="mr-1 text-sm text-slate-500">Toque num item para editar.</span>
+                <Btn dica="Adicionar título" onClick={() => adicionarTexto("titulo")}><Plus className="h-4 w-4" /> Texto</Btn>
+                <Btn dica="Enviar logo ou foto" onClick={() => imagemRef.current ? imagemRef.current.click() : setAba("imagens")}><ImageIcon className="h-4 w-4" /> Imagem</Btn>
+                <Btn dica="Colar" atalho="Ctrl+V" onClick={colar} disabled={!prancheta.current.length}><ClipboardPaste className="h-4 w-4" /></Btn>
+                <Btn dica="Ver camadas" onClick={() => setAba("camadas")}><Layers className="h-4 w-4" /></Btn>
+              </>
+            )}
+
+            {ativo && bloqueado && (
+              <span className="flex items-center gap-1.5 text-sm text-amber-700"><Lock className="h-4 w-4" /> Bloqueado</span>
+            )}
+
+            {/* ----- texto ----- */}
+            {ativo && !multiplo && !bloqueado && ehTexto(ativo) && (
+              <>
+                <Btn dica="Editar texto" atalho="duplo clique" onClick={editarTexto}><Pencil className="h-4 w-4" /></Btn>
                 <SeletorFonte valor={ativo.fontFamily} aoEscolher={(f) => definir({ fontFamily: f })} />
                 <input
                   type="number" min={4} max={200} step={0.5} value={tamanhoPt}
                   onChange={(e) => { const pt = Number(e.target.value); if (pt > 0) definir({ fontSize: ptParaPx(pt) / ativo.scaleY }) }}
-                  className="h-9 w-16 rounded-md border px-2 text-sm" aria-label="Tamanho em pontos" title="Tamanho (pt)"
+                  className="h-10 w-16 rounded-md border px-2 text-sm" aria-label="Tamanho em pontos" title="Tamanho (pt)"
                 />
-                <label className={btn} title="Cor do texto">
-                  <span className="h-4 w-4 rounded-sm border" style={{ background: paraHex(ativo.fill) }} />
-                  <input type="color" value={paraHex(ativo.fill)} onChange={(e) => definir({ fill: e.target.value })} className="sr-only" />
-                </label>
-                <button onClick={() => definir({ fontWeight: ativo.fontWeight === "bold" ? "normal" : "bold" })} className={botao(ativo.fontWeight === "bold")} aria-label="Negrito"><Bold className="h-4 w-4" /></button>
-                <button onClick={() => definir({ fontStyle: ativo.fontStyle === "italic" ? "normal" : "italic" })} className={botao(ativo.fontStyle === "italic")} aria-label="Itálico"><Italic className="h-4 w-4" /></button>
-                <button onClick={() => definir({ underline: !ativo.underline })} className={botao(ativo.underline)} aria-label="Sublinhado"><Underline className="h-4 w-4" /></button>
-                {(["left", "center", "right"] as const).map((al) => (
-                  <button key={al} onClick={() => definir({ textAlign: al })} className={botao(ativo.textAlign === al)} aria-label={`Alinhar ${al}`}>
-                    {al === "left" ? <AlignLeft className="h-4 w-4" /> : al === "center" ? <AlignCenter className="h-4 w-4" /> : <AlignRight className="h-4 w-4" />}
-                  </button>
-                ))}
+                <SeletorCor dica="Cor do texto" valor={paraHex(ativo.fill === "transparent" ? ativo.stroke : ativo.fill)} coresDoc={docCores} aoMudar={(cor) => definir(ex(ativo).efeito === "vazado" ? { stroke: cor } : { fill: cor })} />
+                <Btn dica="Negrito" atalho="Ctrl+B" ligado={ativo.fontWeight === "bold"} onClick={() => definir({ fontWeight: ativo.fontWeight === "bold" ? "normal" : "bold" })}><Bold className="h-4 w-4" /></Btn>
+                <Btn dica="Itálico" ligado={ativo.fontStyle === "italic"} onClick={() => definir({ fontStyle: ativo.fontStyle === "italic" ? "normal" : "italic" })}><Italic className="h-4 w-4" /></Btn>
+                <Btn dica="Sublinhado" ligado={ativo.underline} onClick={() => definir({ underline: !ativo.underline })}><Underline className="h-4 w-4" /></Btn>
+                <Btn dica="Maiúsculas" ligado={ativo.text === ativo.text.toUpperCase() && ativo.text !== ativo.text.toLowerCase()} onClick={alternarMaiusculas}><CaseSensitive className="h-4 w-4" /></Btn>
+                <Btn dica={`Alinhamento: ${({ left: "esquerda", center: "centro", right: "direita", justify: "justificado" } as Record<string, string>)[ativo.textAlign] ?? "esquerda"}`} onClick={() => definir({ textAlign: proximoAlinhamento(ativo.textAlign) })}>
+                  <IconeAlinhamento className="h-4 w-4" />
+                </Btn>
+                <Popover dica="Espaçamento entre letras e linhas" rotulo={<Baseline className="h-4 w-4" />} largura={280}>
+                  <EspacamentoTexto t={ativo} aoMudar={mudou} />
+                </Popover>
+                <Popover dica="Efeitos" testid="btn-efeitos" ligado={!!ex(ativo).efeito && ex(ativo).efeito !== "nenhum"} rotulo={<><Sparkles className="h-4 w-4" /><span className="hidden sm:inline">Efeitos</span></>} largura={320}>
+                  <EfeitosTexto t={ativo} coresDoc={docCores()} aoMudar={mudou} />
+                </Popover>
+                {sep}
               </>
             )}
 
-            {o && !multiplo && ehIcone(ativo) && (
-              <label className={btn} title="Cor do ícone">
-                <span className="h-4 w-4 rounded-sm border" style={{ background: corIcone(ativo!) }} /> Cor
-                <input type="color" value={corIcone(ativo!)} onChange={(e) => definirCorIcone(e.target.value)} className="sr-only" />
-              </label>
-            )}
-
-            {o && !multiplo && ativo && ehLinha(ativo) && (
+            {/* ----- imagem ----- */}
+            {ativo && !multiplo && !bloqueado && ehImagem(ativo) && (
               <>
-                <label className={btn} title="Cor da linha">
-                  <span className="h-4 w-4 rounded-sm border" style={{ background: paraHex(ativo.stroke) }} /> Cor
-                  <input type="color" value={paraHex(ativo.stroke)} onChange={(e) => definir({ stroke: e.target.value })} className="sr-only" />
-                </label>
-                <label className="flex items-center gap-1 text-xs text-slate-600">
-                  Espessura
-                  <input type="range" min={1} max={40} value={ativo.strokeWidth} onChange={(e) => definir({ strokeWidth: Number(e.target.value) })} />
-                </label>
+                <Popover dica="Filtros e ajustes" testid="btn-filtros" rotulo={<><SlidersHorizontal className="h-4 w-4" /><span className="hidden sm:inline">Filtros</span></>} largura={300}>
+                  <FiltrosImagem img={ativo} aoMudar={mudou} />
+                </Popover>
+                <Popover dica="Recortar em forma e borda" testid="btn-recorte" rotulo={<><Crop className="h-4 w-4" /><span className="hidden sm:inline">Recorte</span></>} largura={300}>
+                  <RecorteImagem img={ativo} coresDoc={docCores()} aoMudar={mudou} />
+                </Popover>
+                {sep}
               </>
             )}
 
-            {o && !multiplo && ativo && !ehTexto(ativo) && !ehIcone(ativo) && !ehLinha(ativo) && !ehImagem(ativo) && (
+            {/* ----- ícone ----- */}
+            {ativo && !multiplo && !bloqueado && ehIcone(ativo) && (
+              <SeletorCor dica="Cor do ícone" rotulo="Cor" valor={corIcone(ativo)} coresDoc={docCores} aoMudar={definirCorIcone} />
+            )}
+
+            {/* ----- linha ----- */}
+            {ativo && !multiplo && !bloqueado && ehLinha(ativo) && (
               <>
-                <label className={btn} title="Cor de preenchimento">
-                  <span className="h-4 w-4 rounded-sm border" style={{ background: ativo.fill === "transparent" ? "repeating-linear-gradient(45deg,#ddd 0 3px,#fff 3px 6px)" : paraHex(ativo.fill) }} /> Preenchimento
-                  <input type="color" value={paraHex(ativo.fill, "#ffffff")} onChange={(e) => definir({ fill: e.target.value })} className="sr-only" />
-                </label>
-                <label className={btn} title="Cor da borda">
-                  <span className="h-4 w-4 rounded-sm border-2" style={{ borderColor: paraHex(ativo.stroke, "#cccccc") }} /> Borda
-                  <input type="color" value={paraHex(ativo.stroke, "#000000")} onChange={(e) => definir({ stroke: e.target.value, strokeWidth: ativo.strokeWidth || 6 })} className="sr-only" />
-                </label>
+                <SeletorCor dica="Cor da linha" rotulo="Cor" valor={paraHex(ativo.stroke)} coresDoc={docCores} aoMudar={(cor) => definir({ stroke: cor })} />
+                <Popover dica="Espessura e estilo" rotulo={<><Minus2 /><span className="hidden sm:inline">Espessura</span></>}>
+                  <LinhaPainel l={ativo} aoMudar={mudou} />
+                </Popover>
               </>
             )}
 
-            {o && ativo && (
+            {/* ----- formas ----- */}
+            {ativo && !multiplo && !bloqueado && !ehTexto(ativo) && !ehIcone(ativo) && !ehLinha(ativo) && !ehImagem(ativo) && !ehGrupo(ativo) && (
               <>
-                <label className="ml-1 flex items-center gap-1 text-xs text-slate-600" title="Transparência">
-                  Opacidade
-                  <input type="range" min={10} max={100} value={Math.round((ativo.opacity ?? 1) * 100)} onChange={(e) => definir({ opacity: Number(e.target.value) / 100 })} className="w-20" />
-                </label>
-                <span className="mx-1 h-6 w-px bg-slate-200" />
-                <button onClick={() => centralizar("h")} className={btn} title="Centralizar na horizontal"><MoveHorizontal className="h-4 w-4" /></button>
-                <button onClick={() => centralizar("v")} className={btn} title="Centralizar na vertical"><MoveVertical className="h-4 w-4" /></button>
-                <button onClick={() => camada("frente")} className={btn} title="Trazer para a frente"><ArrowUpToLine className="h-4 w-4" /></button>
-                <button onClick={() => camada("tras")} className={btn} title="Enviar para trás"><ArrowDownToLine className="h-4 w-4" /></button>
-                <button onClick={duplicar} className={btn} title="Duplicar (Ctrl+D)"><Copy className="h-4 w-4" /></button>
-                <button onClick={excluir} className={`${btn} text-red-600`} title="Excluir (Delete)"><Trash2 className="h-4 w-4" /></button>
+                <SeletorCor dica="Cor de preenchimento" valor={typeof ativo.fill === "string" ? (ativo.fill === "transparent" ? "transparent" : paraHex(ativo.fill, "#ffffff")) : "#ffffff"} transparente coresDoc={docCores} aoMudar={(cor) => definir({ fill: cor })} />
+                <Popover dica="Borda e cantos" testid="btn-borda" rotulo={<><Square className="h-4 w-4" /><span className="hidden sm:inline">Borda</span></>}>
+                  <BordaForma o={ativo} coresDoc={docCores()} aoMudar={mudou} />
+                </Popover>
+              </>
+            )}
+
+            {/* ----- grupos ----- */}
+            {ativo && multiplo && (
+              <Btn dica="Agrupar" atalho="Ctrl+G" onClick={agrupar}><Group className="h-4 w-4" /><span className="hidden sm:inline">Agrupar</span></Btn>
+            )}
+            {ativo && ehGrupo(ativo) && !bloqueado && (
+              <Btn dica="Desagrupar" atalho="Ctrl+G" onClick={desagrupar}><Ungroup className="h-4 w-4" /><span className="hidden sm:inline">Desagrupar</span></Btn>
+            )}
+
+            {/* ----- comuns ----- */}
+            {ativo && (
+              <>
+                {!bloqueado && (
+                  <Popover dica="Posição, alinhamento e camadas" testid="btn-posicao" rotulo={<><Move className="h-4 w-4" /><span className="hidden sm:inline">Posição</span></>} largura={320}>
+                    <PosicaoPainel multiplo={multiplo} qtd={ativos.length} aoAlinhar={alinharSel} aoDistribuir={distribuirSel} aoOrdem={ordem} aoInverter={inverter} />
+                  </Popover>
+                )}
+                {!multiplo && !bloqueado && (
+                  <Popover dica="Transparência e sombra" rotulo={<span className="h-4 w-4 rounded-sm border border-slate-400" style={{ background: "repeating-conic-gradient(#cbd5e1 0 25%, #fff 0 50%) 0 0/8px 8px" }} />}>
+                    <TransparenciaPainel o={ativo} texto={ehTexto(ativo)} aoMudar={mudou} />
+                  </Popover>
+                )}
+                <Btn dica={bloqueado ? "Desbloquear" : "Bloquear"} atalho="Ctrl+Shift+L" ligado={bloqueado} onClick={alternarBloqueio} data-testid="btn-bloquear">
+                  {bloqueado ? <Lock className="h-4 w-4" /> : <Unlock className="h-4 w-4" />}
+                </Btn>
+                <Btn dica="Duplicar" atalho="Ctrl+D" onClick={duplicar}><Copy className="h-4 w-4" /></Btn>
+                <Btn dica="Excluir" atalho="Delete" onClick={excluir} disabled={bloqueado} className="text-red-600"><Trash2 className="h-4 w-4" /></Btn>
               </>
             )}
           </div>
 
           {/* Tela */}
-          <div ref={areaRef} className="flex items-center justify-center bg-[#e9ebef] p-4 lg:min-h-[320px]">
-            <div className="relative shadow-xl">
+          <div
+            ref={areaRef}
+            className="relative flex overflow-auto bg-[#e9ebef] p-4 lg:min-h-[320px]"
+            style={{ maxHeight: zoomTela > 1 ? "75vh" : undefined }}
+          >
+            <div className="relative m-auto shadow-xl" onContextMenu={abrirMenu} data-testid="area-arte">
               <canvas ref={canvasEl} />
               <div className="pointer-events-none absolute inset-0">
+                {grade && (
+                  <div
+                    className="absolute inset-0"
+                    style={{
+                      backgroundImage: "linear-gradient(to right, rgba(14,165,233,.25) 1px, transparent 1px), linear-gradient(to bottom, rgba(14,165,233,.25) 1px, transparent 1px)",
+                      backgroundSize: `${(5 / fmt.mmW) * 100}% ${(5 / fmt.mmH) * 100}%`,
+                    }}
+                  />
+                )}
                 {margem && (
                   <div
                     className="absolute border border-dashed border-sky-500/70"
@@ -1233,39 +1478,147 @@ export default function Editor() {
                     }}
                   />
                 )}
-                {guias.v && <div className="absolute inset-y-0 left-1/2 w-px bg-pink-500" />}
-                {guias.h && <div className="absolute inset-x-0 top-1/2 h-px bg-pink-500" />}
+                {guias.v.map((x) => (
+                  <div key={"v" + x} data-guia="v" className="absolute inset-y-0 w-px bg-pink-500" style={{ left: `${(x / W) * 100}%` }} />
+                ))}
+                {guias.h.map((y) => (
+                  <div key={"h" + y} data-guia="h" className="absolute inset-x-0 h-px bg-pink-500" style={{ top: `${(y / H) * 100}%` }} />
+                ))}
               </div>
+              {vazio && (
+                <div className="absolute inset-0 flex items-center justify-center p-3">
+                  <div className="max-w-xs rounded-xl border border-dashed border-slate-300 bg-white/90 p-4 text-center shadow-sm backdrop-blur" data-testid="estado-vazio">
+                    <p className="text-sm font-semibold text-[#1a2744]">Sua arte está em branco</p>
+                    <p className="mt-1 text-xs text-slate-500">Comece por um modelo pronto ou adicione seus próprios itens.</p>
+                    <div className="mt-3 flex flex-wrap justify-center gap-2">
+                      <button onClick={() => setAba("modelos")} className={btn}><LayoutTemplate className="h-4 w-4" /> Modelos</button>
+                      <button onClick={() => adicionarTexto("titulo")} className={btn}><Type className="h-4 w-4" /> Texto</button>
+                      <button onClick={() => setAba("imagens")} className={btn}><ImageIcon className="h-4 w-4" /> Imagem</button>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
+          </div>
+
+          {/* Barra de visualização: zoom, grade, margem */}
+          <div className="flex flex-wrap items-center gap-1.5 border-t bg-slate-50 px-3 py-1.5 text-xs text-slate-600">
+            <Btn dica="Diminuir zoom" atalho="Ctrl+−" onClick={() => mudarZoom(zoomTela / 1.25)} disabled={zoomTela <= ZOOM_MIN}><ZoomOut className="h-4 w-4" /></Btn>
+            <span className="w-12 text-center font-mono text-sm" data-testid="zoom">{Math.round(zoomTela * 100)}%</span>
+            <Btn dica="Aumentar zoom" atalho="Ctrl+=" onClick={() => mudarZoom(zoomTela * 1.25)} disabled={zoomTela >= ZOOM_MAX}><ZoomIn className="h-4 w-4" /></Btn>
+            <Btn dica="Ajustar à tela" atalho="Ctrl+0" onClick={() => mudarZoom(1)}>Ajustar</Btn>
+            <span className="mx-1 h-6 w-px bg-slate-200" />
+            <Btn dica="Grade de 5 mm" ligado={grade} onClick={() => setGrade(!grade)}><Grid3x3 className="h-4 w-4" /><span className="hidden sm:inline">Grade</span></Btn>
+            <label className="ml-1 flex min-h-10 items-center gap-1.5">
+              <input type="checkbox" checked={margem} onChange={(e) => setMargem(e.target.checked)} className="h-4 w-4" /> Margem de segurança
+            </label>
           </div>
 
           {/* Rodapé: avisos e exportação */}
           <div className="space-y-3 border-t bg-white p-3">
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
-              <label className="flex items-center gap-1.5">
-                <input type="checkbox" checked={margem} onChange={(e) => setMargem(e.target.checked)} /> Mostrar margem de segurança
-              </label>
-              <span>Mantenha textos e logos dentro da linha tracejada para não serem cortados.</span>
-            </div>
+            <p className="text-xs text-slate-500">Mantenha textos e logos dentro da linha tracejada azul para não serem cortados.</p>
             {textoPequeno && (
               <p className="flex items-center gap-1.5 rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-900">
                 <AlertTriangle className="h-4 w-4 shrink-0" /> Há texto menor que 6 pt. Letras muito pequenas podem sair borradas na impressão.
               </p>
             )}
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-700">
+              <label className="flex min-h-9 items-center gap-1.5" title="Estende a arte 3 mm além do corte, para não sobrar filete branco">
+                <input type="checkbox" checked={sangria} onChange={(e) => setSangria(e.target.checked)} className="h-4 w-4" data-testid="chk-sangria" /> PDF com sangria de 3 mm
+              </label>
+              <label className="flex min-h-9 items-center gap-1.5" title="Linhas finas nos cantos indicando onde cortar">
+                <input type="checkbox" checked={marcas} onChange={(e) => setMarcas(e.target.checked)} className="h-4 w-4" data-testid="chk-marcas" /> Marcas de corte
+              </label>
+            </div>
             <div className="flex flex-col gap-2 sm:flex-row">
-              <button onClick={baixarPDF} disabled={ocupado} className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-[#1a2744] sm:flex-1 px-4 font-semibold text-white hover:bg-[#0f1829] disabled:opacity-60">
+              <button onClick={baixarPDF} disabled={ocupado} className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-[#1a2744] px-4 font-semibold text-white hover:bg-[#0f1829] disabled:opacity-60 sm:flex-1">
                 <FileDown className="h-5 w-5" /> {ocupado ? "Gerando…" : `Baixar PDF${temVerso ? " (frente e verso)" : ""}`}
               </button>
-              <button onClick={baixarPNG} disabled={ocupado} className="inline-flex h-11 items-center justify-center gap-2 rounded-md border px-4 font-semibold text-[#1a2744] hover:bg-slate-50 disabled:opacity-60">
-                <Download className="h-5 w-5" /> PNG da {lado}
-              </button>
-              <a href={linkWhatsApp(msgWhats)} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-green-600 sm:flex-1 px-4 font-semibold text-white hover:bg-green-700">
+              <Popover
+                dica={`Baixar imagem da ${lado}`}
+                testid="btn-imagem"
+                className="!h-11 px-4 font-semibold"
+                rotulo={<><Download className="h-5 w-5" /> Imagem</>}
+                largura={240}
+              >
+                {(fechar) => (
+                  <div className="space-y-2">
+                    <p className="text-xs text-slate-500">Imagem da {lado} em 300 dpi ({W} × {H} px)</p>
+                    <button onClick={() => { fechar(); baixarImagem("png") }} className={`${btn} w-full`}>PNG (melhor qualidade)</button>
+                    <button onClick={() => { fechar(); baixarImagem("jpeg") }} className={`${btn} w-full`}>JPG (arquivo menor)</button>
+                  </div>
+                )}
+              </Popover>
+              <a href={linkWhatsApp(msgWhats)} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-green-600 px-4 font-semibold text-white hover:bg-green-700 sm:flex-1">
                 <MessageCircle className="h-5 w-5" /> Enviar para imprimir
               </a>
+            </div>
+            <div className="flex flex-wrap gap-2 border-t pt-3">
+              <button onClick={salvarProjeto} className={`${btn} flex-1 sm:flex-none`} title="Baixa um arquivo .json para continuar a edição depois, em qualquer computador">
+                <Save className="h-4 w-4" /> Salvar projeto
+              </button>
+              <label className={`${btn} flex-1 cursor-pointer sm:flex-none`} title="Abre um arquivo .json salvo antes">
+                <FolderOpen className="h-4 w-4" /> Abrir projeto
+                <input ref={abrirProjetoRef} type="file" accept="application/json,.json" onChange={abrirProjeto} className="sr-only" data-testid="abrir-projeto" />
+              </label>
             </div>
           </div>
         </div>
       </div>
+
+      {/* Menu de contexto (botão direito) */}
+      {menu && (
+        <div
+          data-menu-contexto
+          role="menu"
+          className="fixed z-[70] w-[230px] rounded-xl border bg-white p-1.5 shadow-2xl"
+          style={{ left: menu.x, top: menu.y }}
+          onContextMenu={(e) => e.preventDefault()}
+        >
+          {ativo ? (
+            <>
+              <button role="menuitem" className={itemMenu} onClick={acaoMenu(copiar)}><Copy className="h-4 w-4" /> Copiar <kbd className="ml-auto text-[10px] text-slate-400">Ctrl+C</kbd></button>
+              <button role="menuitem" className={itemMenu} onClick={acaoMenu(colar)} disabled={!prancheta.current.length}><ClipboardPaste className="h-4 w-4" /> Colar <kbd className="ml-auto text-[10px] text-slate-400">Ctrl+V</kbd></button>
+              <button role="menuitem" className={itemMenu} onClick={acaoMenu(duplicar)}><Copy className="h-4 w-4" /> Duplicar <kbd className="ml-auto text-[10px] text-slate-400">Ctrl+D</kbd></button>
+              <button role="menuitem" className={itemMenu} onClick={acaoMenu(() => copiar().then(excluir))} disabled={bloqueado}><Scissors className="h-4 w-4" /> Recortar <kbd className="ml-auto text-[10px] text-slate-400">Ctrl+X</kbd></button>
+              <div className="my-1 h-px bg-slate-100" />
+              {!multiplo && (
+                <>
+                  <button role="menuitem" className={itemMenu} onClick={acaoMenu(() => ordem("frente"))}><BringToFront className="h-4 w-4" /> Trazer para a frente</button>
+                  <button role="menuitem" className={itemMenu} onClick={acaoMenu(() => ordem("avancar"))}><ArrowUp className="h-4 w-4" /> Avançar <kbd className="ml-auto text-[10px] text-slate-400">Ctrl+]</kbd></button>
+                  <button role="menuitem" className={itemMenu} onClick={acaoMenu(() => ordem("recuar"))}><ArrowDown className="h-4 w-4" /> Recuar <kbd className="ml-auto text-[10px] text-slate-400">Ctrl+[</kbd></button>
+                  <button role="menuitem" className={itemMenu} onClick={acaoMenu(() => ordem("tras"))}><SendToBack className="h-4 w-4" /> Enviar para trás</button>
+                  <div className="my-1 h-px bg-slate-100" />
+                </>
+              )}
+              {multiplo && <button role="menuitem" className={itemMenu} onClick={acaoMenu(agrupar)}><Group className="h-4 w-4" /> Agrupar <kbd className="ml-auto text-[10px] text-slate-400">Ctrl+G</kbd></button>}
+              {ehGrupo(ativo) && <button role="menuitem" className={itemMenu} onClick={acaoMenu(desagrupar)}><Ungroup className="h-4 w-4" /> Desagrupar</button>}
+              <button role="menuitem" className={itemMenu} onClick={acaoMenu(alternarBloqueio)}>
+                {bloqueado ? <Unlock className="h-4 w-4" /> : <Lock className="h-4 w-4" />} {bloqueado ? "Desbloquear" : "Bloquear"}
+              </button>
+              <button role="menuitem" className={`${itemMenu} text-red-600`} onClick={acaoMenu(excluir)} disabled={bloqueado}><Trash2 className="h-4 w-4" /> Excluir <kbd className="ml-auto text-[10px] text-slate-400">Del</kbd></button>
+            </>
+          ) : (
+            <>
+              <button role="menuitem" className={itemMenu} onClick={acaoMenu(colar)} disabled={!prancheta.current.length}><ClipboardPaste className="h-4 w-4" /> Colar</button>
+              <button role="menuitem" className={itemMenu} onClick={acaoMenu(selecionarTudo)}><Layers className="h-4 w-4" /> Selecionar tudo <kbd className="ml-auto text-[10px] text-slate-400">Ctrl+A</kbd></button>
+              <button role="menuitem" className={itemMenu} onClick={acaoMenu(() => adicionarTexto("titulo"))}><Type className="h-4 w-4" /> Adicionar texto</button>
+              <button role="menuitem" className={itemMenu} onClick={acaoMenu(() => setAba("fundo"))}><PaintBucket className="h-4 w-4" /> Mudar fundo</button>
+            </>
+          )}
+        </div>
+      )}
+
+      {/* aviso rápido */}
+      {aviso && (
+        <div role="status" className="fixed bottom-5 left-1/2 z-[80] -translate-x-1/2 rounded-full bg-[#1a2744] px-4 py-2 text-sm text-white shadow-xl">
+          {aviso}
+        </div>
+      )}
     </div>
   )
+}
+
+function Minus2() {
+  return <span className="block h-[3px] w-4 rounded bg-current" />
 }
