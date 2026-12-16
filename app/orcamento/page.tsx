@@ -186,7 +186,7 @@ export default function OrcamentoPage() {
                     <strong className="text-white">{qtd.toLocaleString("pt-BR")}</strong> un. ·{" "}
                     {formatarReais(total / qtd)} por unidade
                   </p>
-                  <p>prazo {produto.prazo} · arte não inclusa</p>
+                  <p>prazo {produto.prazo} · arte e frete não inclusos</p>
                 </div>
               </div>
             </div>

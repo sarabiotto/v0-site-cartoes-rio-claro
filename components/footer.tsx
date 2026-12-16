@@ -4,6 +4,7 @@ import { MapPin, Mail, Clock, Facebook, Instagram, MessageCircle, Calculator, Ar
 import { linkWhatsApp } from "@/lib/produtos"
 import { frentes } from "@/components/servicos/frentes"
 import { BotaoAvisoPrivacidade } from "@/components/aviso-privacidade"
+import { EMPRESA, identificacaoLegal } from "@/lib/empresa"
 
 // `chamada`: mostra o bloco "Pronto para imprimir?" no topo do rodapé. Páginas que já
 // terminam com um CTA próprio (serviços) ou que são a própria calculadora passam `false`.
@@ -178,7 +179,8 @@ export function Footer({
         </div>
 
         <div className="mt-12 border-t border-white/10 pt-8 text-center text-sm text-white/60">
-          <p>© {new Date().getFullYear()} Cartões Rio Claro - Representação Gráfica. Todos os direitos reservados.</p>
+          <p>© {new Date().getFullYear()} {EMPRESA.nomeFantasia}. Todos os direitos reservados.</p>
+          {identificacaoLegal() && <p className="mt-1">{identificacaoLegal()}</p>}
           <nav aria-label="Informações legais" className="mt-3">
             <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
               <li>

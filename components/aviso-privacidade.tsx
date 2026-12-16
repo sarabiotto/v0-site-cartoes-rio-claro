@@ -4,9 +4,12 @@ import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
 import { ShieldCheck } from "lucide-react"
 
-// Aviso de privacidade (LGPD). O site não usa cookies de publicidade nem de rastreamento:
-// só armazenamento local essencial (projeto do editor /criar-arte) e a Vercel Web Analytics,
-// que é agregada e não usa cookies. Por isso basta um aviso informativo com "Entendi".
+// Aviso de privacidade (LGPD). O site NÃO usa cookies: só armazenamento local necessário
+// (projeto do editor /criar-arte e a chave deste aviso) e a Vercel Web Analytics, que é
+// agregada e não grava nada no aparelho. Pelo Guia Orientativo de Cookies da ANPD (2022),
+// isso dispensa consentimento; basta um aviso informativo com "Entendi".
+// ATENÇÃO: se um dia entrar Meta Pixel, Google Analytics, Google Ads ou similar, este aviso
+// precisa virar um banner de consentimento (aceitar/recusar) ANTES de carregar esses scripts.
 const CHAVE = "cartoes-aviso-privacidade"
 const EVENTO_ABRIR = "abrir-aviso-privacidade"
 
@@ -52,8 +55,8 @@ export function AvisoPrivacidade() {
           <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-yellow-cmyk" aria-hidden="true" />
           <div className="flex-1">
             <p className="text-sm leading-relaxed text-white/90">
-              Usamos apenas armazenamento essencial para o site funcionar e estatísticas anônimas, sem cookies de
-              publicidade. Saiba mais na{" "}
+              Este site não usa cookies. Guardamos no seu navegador só o necessário (seu projeto no editor de arte e
+              este aviso) e contamos as visitas de forma agregada, sem identificar você. Saiba mais na{" "}
               <Link
                 href="/privacidade"
                 className="font-semibold text-white underline decoration-yellow-cmyk decoration-2 underline-offset-2 hover:decoration-white"
