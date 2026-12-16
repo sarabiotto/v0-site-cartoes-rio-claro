@@ -8,7 +8,7 @@
 // ============================================================
 export const EMPRESA = {
   nomeFantasia: "Cartões Rio Claro - Representação Gráfica",
-  nomeEmpresarial: "",
+  nomeEmpresarial: "SARA BIOTTO SIMOES (MEI)",
   documento: "CNPJ 20.289.605/0001-51",
   endereco: "",
   email: "cartoesrioclaro@gmail.com",
