@@ -9,7 +9,7 @@
 export const EMPRESA = {
   nomeFantasia: "Cartões Rio Claro - Representação Gráfica",
   nomeEmpresarial: "",
-  documento: "",
+  documento: "CNPJ 20.289.605/0001-51",
   endereco: "",
   email: "cartoesrioclaro@gmail.com",
   whatsappExibicao: "(19) 99612-4615",
