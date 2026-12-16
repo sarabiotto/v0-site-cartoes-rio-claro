@@ -83,12 +83,6 @@ export function Footer({
                   </Link>
                 </li>
               ))}
-              <li>
-                <Link href="/#combo" className="group inline-flex items-center gap-2 transition-colors hover:text-yellow-cmyk">
-                  <span className="h-2 w-2 rounded-full bg-white" aria-hidden="true" />
-                  Combo Marca Completa
-                </Link>
-              </li>
             </ul>
           </div>
 
@@ -119,9 +113,9 @@ export function Footer({
               <li className="flex items-start gap-3">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-cyan-cmyk" aria-hidden="true" />
                 <span>
-                  Atendimento online
+                  Atendimento 100% online
                   <br />
-                  para todo o Brasil
+                  sem sair de casa
                 </span>
               </li>
               <li className="flex items-center gap-3">

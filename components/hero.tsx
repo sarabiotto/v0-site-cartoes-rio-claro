@@ -71,7 +71,7 @@ export function Hero() {
               Impressos que dão <span className="text-gradient-cmyk">cor ao seu negócio</span>
             </h1>
             <p className="mx-auto mb-8 max-w-xl text-pretty text-lg text-white/85 md:text-xl lg:mx-0">
-              Cartões de visita, folhetos e banners em lona com atendimento online para todo o Brasil. Calcule o
+              Cartões de visita, folhetos e banners em lona com atendimento 100% online: você resolve tudo do sofá ou do trabalho. Calcule o
               preço na hora, crie sua arte grátis e retire no nosso local. E agora também cuidamos do{" "}
               <Link href="/redes-sociais" className="font-semibold text-white underline decoration-magenta-cmyk decoration-2 underline-offset-4 hover:decoration-white">
                 seu Instagram

@@ -19,9 +19,6 @@ import {
   Clapperboard,
   CheckCircle2,
   Send,
-  QrCode,
-  ArrowRight,
-  Layers,
 } from "lucide-react"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
@@ -340,60 +337,7 @@ export default function RedesSociaisPage() {
           </div>
         </section>
 
-        {/* 8. Combina com seus impressos */}
-        <section className="relative overflow-hidden bg-magenta-soft py-14 md:py-20">
-          <div className="bg-halftone pointer-events-none absolute -left-10 top-0 h-64 w-64 text-magenta-cmyk/20" aria-hidden="true" />
-          <div className="container relative mx-auto grid items-center gap-10 px-4 md:px-6 lg:grid-cols-[auto_1fr]">
-            <div className="mx-auto flex items-center gap-4" aria-hidden="true">
-              <div className="-rotate-6 rounded-2xl bg-white p-3 shadow-xl">
-                <div className="flex h-24 w-40 items-center justify-between rounded-xl bg-ink p-3">
-                  <div className="space-y-1.5">
-                    <span className="block h-2.5 w-14 rounded-full bg-yellow-cmyk" />
-                    <span className="block h-1.5 w-12 rounded-full bg-white/60" />
-                    <span className="block h-1.5 w-10 rounded-full bg-white/60" />
-                  </div>
-                  <span className="flex h-12 w-12 items-center justify-center rounded-lg bg-white text-ink">
-                    <QrCode className="h-9 w-9" />
-                  </span>
-                </div>
-              </div>
-              <ArrowRight className="h-7 w-7 shrink-0 text-magenta-ink" />
-              <div className="rotate-6 rounded-[1.4rem] bg-ink p-1.5 shadow-xl">
-                <div className="flex h-36 w-24 flex-col justify-end overflow-hidden rounded-[1.1rem] bg-ink p-2 ring-1 ring-white/10">
-                  <span className="mb-auto mt-1 h-6 w-6 rounded-full bg-gradient-to-tr from-yellow-cmyk via-magenta-cmyk to-cyan-cmyk" />
-                  <span className="mb-1 block h-2 w-14 rounded-full bg-yellow-cmyk" />
-                  <span className="block h-1.5 w-10 rounded-full bg-white/60" />
-                </div>
-              </div>
-            </div>
-            <div className="text-center lg:text-left">
-              <h2 className="text-balance text-3xl font-extrabold tracking-tight text-ink md:text-4xl">
-                Seu Instagram com a mesma cara do seu cartão
-              </h2>
-              <p className="mt-3 max-w-2xl text-pretty text-ink/80 md:text-lg lg:mx-0">
-                Usamos as mesmas cores, fontes e logo dos seus impressos. E dá para colocar um QR code no cartão ou no
-                folheto levando direto para o seu perfil.
-              </p>
-              <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row lg:justify-start">
-                <Link
-                  href="/#servicos"
-                  className="inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 font-bold text-white transition-transform hover:-translate-y-0.5"
-                >
-                  Ver cartões e folhetos
-                </Link>
-                <Link
-                  href="/#combo"
-                  className="inline-flex items-center gap-2 rounded-full border-2 border-magenta-cmyk/50 px-6 py-2.5 font-bold text-magenta-ink transition-colors hover:border-magenta-cmyk hover:bg-white"
-                >
-                  <Layers className="h-4 w-4" aria-hidden="true" />
-                  Conhecer o Combo Marca Completa
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 9. Combo Redes + Tráfego */}
+        {/* 8. Combo Redes + Tráfego */}
         <ComboRedesTrafego
           titulo="Quer que mais gente veja seus posts?"
           texto="Junte a gestão do Instagram com anúncios para quem está perto de você. No pacote Criativos + Tráfego, a gente cria as artes e também cuida dos anúncios. Combinamos tudo numa conversa."
@@ -401,10 +345,10 @@ export default function RedesSociaisPage() {
           link={{ href: "/trafego-pago", label: "Entender como funciona o tráfego pago" }}
         />
 
-        {/* 10. FAQ */}
+        {/* 9. FAQ */}
         <Faq perguntas={faq} cor="magenta" />
 
-        {/* 11. CTA final */}
+        {/* 10. CTA final */}
         <CtaFinal
           titulo="Bora deixar seu Instagram em dia?"
           texto="Monte seu pacote ou chame a gente no WhatsApp. A conversa é sem compromisso."

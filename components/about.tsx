@@ -3,8 +3,8 @@ import { Monitor, Users, BadgePercent } from "lucide-react"
 const diferenciais = [
   {
     icon: Monitor,
-    title: "Atendimento online",
-    text: "Praticidade sem complicação",
+    title: "Atendimento 100% online",
+    text: "Resolva tudo sem sair de casa",
     tile: "bg-cyan-cmyk text-ink",
     card: "bg-cyan-soft",
   },
