@@ -131,7 +131,7 @@ export function Services() {
           </div>
           <p className="text-sm leading-relaxed text-white/85 md:text-base">
             <strong className="text-yellow-cmyk">Vantagem de representação:</strong> conectamos você a grandes parques
-            gráficos do Brasil, negociando bons preços com atendimento personalizado em Rio Claro e região.
+            gráficos do Brasil, negociando bons preços com atendimento personalizado e online, onde você estiver.
           </p>
         </div>
       </div>

@@ -34,9 +34,9 @@ import { SectionTitle, Etapas, InclusoLista, ComboRedesTrafego, CtaFinal } from 
 import { MSG_COMBO_REDES_TRAFEGO } from "@/components/servicos/frentes"
 
 export const metadata: Metadata = {
-  title: "Gestão de Redes Sociais em Rio Claro-SP | Cartões Rio Claro",
+  title: "Gestão de Redes Sociais para o seu negócio | Cartões Rio Claro",
   description:
-    "Gestão de Instagram para comércio local em Rio Claro e região: posts, carrosséis, reels e stories com a cara da sua marca. Monte seu pacote e veja o valor na hora.",
+    "Gestão de Instagram para negócios de qualquer cidade, com atendimento online: posts, carrosséis, reels e stories com a cara da sua marca. Monte seu pacote e veja o valor na hora.",
   alternates: { canonical: "/redes-sociais" },
 }
 
@@ -144,8 +144,8 @@ const faq = [
     a: "Não. Anúncios são um serviço à parte, o Tráfego Pago, com a verba paga por você direto à plataforma. Dá para combinar os dois.",
   },
   {
-    q: "Atendem só Rio Claro?",
-    a: "Nosso foco é o comércio de Rio Claro e região, mas como tudo é feito pelo WhatsApp, dá para conversar mesmo se você estiver em outra cidade.",
+    q: "Atendem negócios de qualquer cidade?",
+    a: "Sim. Todo o atendimento é online, pelo WhatsApp: você aprova o plano e as artes de onde estiver, em qualquer cidade do Brasil.",
   },
   {
     q: "Vocês fazem posts para datas especiais?",
@@ -170,7 +170,7 @@ export default function RedesSociaisPage() {
               <div className="text-center lg:text-left">
                 <span className="mb-5 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-white ring-1 ring-white/20 backdrop-blur">
                   <span className="h-2 w-2 rounded-full bg-magenta-cmyk" aria-hidden="true" />
-                  Redes Sociais · Rio Claro-SP
+                  Redes Sociais · Atendimento online
                 </span>
                 <h1 className="mb-6 text-balance text-4xl font-extrabold tracking-tight text-white md:text-5xl lg:text-6xl">
                   Seu Instagram em dia, <span className="text-gradient-cmyk">com a cara da sua marca</span>

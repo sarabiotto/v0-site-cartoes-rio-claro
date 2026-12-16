@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import Image from "next/image"
-import { Calculator, Wand2, MapPin, MessageCircle, Sparkles, Instagram } from "lucide-react"
+import { Calculator, Wand2, MapPin, MessageCircle, Sparkles, Instagram, Printer, Megaphone } from "lucide-react"
 
 const materials = [
   { src: "/cartoes-visita.webp", label: "Cartões de Visita", ring: "ring-cyan-cmyk", tag: "bg-cyan-cmyk text-ink" },
@@ -32,19 +32,46 @@ export function Hero() {
         <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
           {/* Texto */}
           <div className="text-center lg:text-left">
-            <span className="mb-5 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-white ring-1 ring-white/20 backdrop-blur">
-              <span className="flex gap-1" aria-hidden="true">
-                <span className="h-2 w-2 rounded-full bg-cyan-cmyk" />
-                <span className="h-2 w-2 rounded-full bg-magenta-cmyk" />
-                <span className="h-2 w-2 rounded-full bg-yellow-cmyk" />
-              </span>
-              Gráfica · Redes Sociais · Anúncios · <span className="whitespace-nowrap">Rio Claro-SP</span>
-            </span>
+            <nav
+              aria-label="Nossos serviços"
+              className="mb-6 inline-block max-w-full overflow-hidden rounded-2xl bg-white text-left shadow-xl shadow-black/30 ring-1 ring-white/20"
+            >
+              <div className="bg-cmyk-stripe h-1.5 w-full" aria-hidden="true" />
+              <p className="flex flex-wrap items-center justify-center gap-x-1.5 gap-y-2 px-3 py-3 text-[15px] font-extrabold leading-none text-ink sm:px-4 sm:text-base lg:justify-start">
+                <span className="inline-flex items-center">
+                  <Link
+                    href="/#servicos"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-cyan-cmyk px-3 py-2 text-ink transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                  >
+                    <Printer className="h-4 w-4" aria-hidden="true" />
+                    Serviços gráficos
+                  </Link>
+                  <span>,</span>
+                </span>
+                <span className="inline-flex items-center">
+                  <Link
+                    href="/redes-sociais"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-magenta-cmyk px-3 py-2 text-white transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                  >
+                    <Instagram className="h-4 w-4" aria-hidden="true" />
+                    redes sociais
+                  </Link>
+                  <span className="ml-1.5">e</span>
+                </span>
+                <Link
+                  href="/trafego-pago"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-yellow-cmyk px-3 py-2 text-ink transition-transform hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                >
+                  <Megaphone className="h-4 w-4" aria-hidden="true" />
+                  tráfego pago
+                </Link>
+              </p>
+            </nav>
             <h1 className="mb-6 text-balance text-4xl font-extrabold tracking-tight text-white md:text-5xl lg:text-6xl">
               Impressos que dão <span className="text-gradient-cmyk">cor ao seu negócio</span>
             </h1>
             <p className="mx-auto mb-8 max-w-xl text-pretty text-lg text-white/85 md:text-xl lg:mx-0">
-              Cartões de visita, folhetos e banners em lona com atendimento online para Rio Claro e região. Calcule o
+              Cartões de visita, folhetos e banners em lona com atendimento online para todo o Brasil. Calcule o
               preço na hora, crie sua arte grátis e retire no nosso local. E agora também cuidamos do{" "}
               <Link href="/redes-sociais" className="font-semibold text-white underline decoration-magenta-cmyk decoration-2 underline-offset-4 hover:decoration-white">
                 seu Instagram

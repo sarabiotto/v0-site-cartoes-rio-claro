@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
+import { AvisoPrivacidade } from '@/components/aviso-privacidade'
 import './globals.css'
 
 const _geist = Geist({ subsets: ["latin"] });
@@ -8,7 +9,7 @@ const _geistMono = Geist_Mono({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: 'Cartões Rio Claro | Gráfica e Impressão de Alta Qualidade',
-  description: 'Cartões de visita, folhetos e banners em lona em Rio Claro-SP. Calcule o preço online, crie sua arte grátis no editor e retire no local.',
+  description: 'Cartões de visita, folhetos e banners em lona, gestão de redes sociais e tráfego pago, com atendimento online para todo o Brasil. Calcule o preço, crie sua arte grátis no editor e fale pelo WhatsApp.',
   generator: 'v0.app',
   icons: {
     icon: [
@@ -42,6 +43,7 @@ export default function RootLayout({
     <html lang="pt-BR">
       <body className="font-sans antialiased">
         {children}
+        <AvisoPrivacidade />
         <Analytics />
       </body>
     </html>

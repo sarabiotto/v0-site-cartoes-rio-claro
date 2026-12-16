@@ -97,7 +97,7 @@ const contatos = (x: number, ys: number[], cor: string, texto: string, size = 4.
   const itens: [string, string][] = [
     ["whatsapp", "(19) 99999-9999"],
     ["mail", "contato@seuemail.com"],
-    ["pin", "Rua Exemplo, 123 · Rio Claro - SP"],
+    ["pin", "Rua Exemplo, 123 · Sua cidade - UF"],
   ]
   return itens.slice(0, ys.length).flatMap(([icon, txt], i) => [
     { t: "icon", icon, x, y: ys[i], size, color: cor } as El,
@@ -105,7 +105,7 @@ const contatos = (x: number, ys: number[], cor: string, texto: string, size = 4.
   ])
 }
 const contatosF = (x: number, ys: number[], cor: string, texto: string, size = 2.4, font = "Montserrat"): El[] =>
-  [["whatsapp", "(19) 99999-9999"], ["instagram", "@seuinstagram"], ["pin", "Rua Exemplo, 123 · Rio Claro - SP"]]
+  [["whatsapp", "(19) 99999-9999"], ["instagram", "@seuinstagram"], ["pin", "Rua Exemplo, 123 · Sua cidade - UF"]]
     .slice(0, ys.length)
     .flatMap(([icon, txt], i) => [
       { t: "icon", icon, x, y: ys[i], size, color: cor } as El,
@@ -116,7 +116,7 @@ const contatosF = (x: number, ys: number[], cor: string, texto: string, size = 2
 const TEL = "(19) 99999-9999"
 const EMAIL = "contato@seuemail.com"
 const INSTA = "@seuinstagram"
-const END = "Rua Exemplo, 123 · Rio Claro - SP"
+const END = "Rua Exemplo, 123 · Sua cidade - UF"
 // uma linha de contato no CARTÃO: ícone + texto
 const L = (icon: string, txt: string, x: number, y: number, corIc: string, corTx: string, size = 4.6, font = "Montserrat", w = 55, o: Partial<Extract<El, { t: "text" }>> = {}): El[] => [
   { t: "icon", icon, x, y, size, color: corIc },
@@ -231,7 +231,7 @@ export const MODELOS: Modelo[] = [
       { t: "line", x1: 8, y1: 88, x2: 92, y2: 88, stroke: "#c9a75a", sw: 0.35 },
       { t: "icon", icon: "shield", x: 46.5, y: 19, size: 9, color: "#c9a75a" },
       T("Dr. Seu Nome", 8, 33, 84, 10, "Cormorant Garamond", "#f5f0e6", { bold: true, align: "center" }),
-      T("ADVOGADO · OAB/SP 000.000", 8, 52, 84, 4.4, "Montserrat", "#c9a75a", { align: "center", cs: 150 }),
+      T("ADVOGADO · OAB/UF 000.000", 8, 52, 84, 4.4, "Montserrat", "#c9a75a", { align: "center", cs: 150 }),
       T("(19) 99999-9999  ·  contato@seuemail.com", 5, 70, 90, 4.6, "Montserrat", "#f5f0e6", { align: "center" }),
     ],
   },
@@ -244,7 +244,7 @@ export const MODELOS: Modelo[] = [
       T("Especialidade · CRM 000000", 7, 33, 70, 5, "Nunito", "#1d4ed8"),
       { t: "icon", icon: "whatsapp", x: 7, y: 50, size: 4.6, color: "#1d4ed8" },
       T("(19) 99999-9999", 12, 49.7, 50, 4.6, "Nunito", "#0f3a68"),
-      T("Rua Exemplo, 123 · Rio Claro - SP", 7, 84, 86, 4.6, "Nunito", "#ffffff", { bold: true }),
+      T("Rua Exemplo, 123 · Sua cidade - UF", 7, 84, 86, 4.6, "Nunito", "#ffffff", { bold: true }),
     ],
   },
   {
@@ -436,7 +436,7 @@ export const MODELOS: Modelo[] = [
       { t: "icon", icon: "briefcase", x: 68, y: 42.5, size: 15, color: "#059669" },
       { t: "icon", icon: "percent", x: 86, y: 12, size: 9, color: "#a7f3d0" },
       T("Seu Nome", 7, 13, 58, 9.5, "Montserrat", "#064e3b", { bold: true }),
-      T("Contador · CRC-SP 000000/O-0", 7, 31, 58, 4.6, "Montserrat", "#059669", { bold: true }),
+      T("Contador · CRC-UF 000000/O-0", 7, 31, 58, 4.6, "Montserrat", "#059669", { bold: true }),
       T("Abertura de empresas · MEI · IR", 7, 42, 56, 4.4, "Montserrat", "#475569"),
       ...contatos(7, [62, 73, 84], "#059669", "#1e293b", 4.5, "Montserrat", 50),
     ],
@@ -462,7 +462,7 @@ export const MODELOS: Modelo[] = [
       { t: "circle", x: 82, y: 38, r: 16, fill: "#ffffff" },
       { t: "icon", icon: "smile", x: 77.3, y: 29.5, size: 17, color: "#0d9488" },
       T("Dra. Seu Nome", 7, 13, 62, 10, "Nunito", "#134e4a", { bold: true }),
-      T("Cirurgiã-dentista · CRO-SP 00000", 7, 32, 62, 4.6, "Nunito", "#0d9488", { bold: true }),
+      T("Cirurgiã-dentista · CRO-UF 00000", 7, 32, 62, 4.6, "Nunito", "#0d9488", { bold: true }),
       T("Clínica geral · Estética · Ortodontia", 7, 43, 62, 4.4, "Nunito", "#334155"),
       ...contatos(7, [62, 73, 84], "#0d9488", "#134e4a", 4.5, "Nunito", 55),
     ],
@@ -498,7 +498,7 @@ export const MODELOS: Modelo[] = [
       { t: "poly", pts: [[0, 38], [62, 38], [57, 52], [0, 52]], fill: "#a3e635" },
       T("SEU NOME", 7, 11, 80, 15, "Anton", "#ffffff"),
       T("PERSONAL TRAINER", 7, 39.5, 50, 6.4, "Bebas Neue", "#0a0a0a", { cs: 100 }),
-      T("CREF 000000-G/SP", 7, 56, 60, 4.4, "Montserrat", "#a3e635", { bold: true }),
+      T("CREF 000000-G/UF", 7, 56, 60, 4.4, "Montserrat", "#a3e635", { bold: true }),
       ...L("whatsapp", TEL, 7, 71, "#a3e635", "#ffffff", 4.6),
       ...L("instagram", INSTA, 7, 82, "#a3e635", "#ffffff", 4.6),
     ],
@@ -511,7 +511,7 @@ export const MODELOS: Modelo[] = [
       { t: "icon", icon: "paw", x: 60, y: 10, size: 7, color: "#67e8f9" },
       { t: "icon", icon: "paw", x: 64, y: 82, size: 6, color: "#67e8f9" },
       T("Clínica Veterinária", 7, 12, 58, 8.5, "Fredoka", "#155e75", { bold: true }),
-      T("Dr. Seu Nome · CRMV-SP 00000", 7, 30, 56, 4.6, "Fredoka", "#0e7490", { bold: true }),
+      T("Dr. Seu Nome · CRMV-UF 00000", 7, 30, 56, 4.6, "Fredoka", "#0e7490", { bold: true }),
       T("Consultas · Vacinas · Cirurgias", 7, 41, 56, 4.5, "Fredoka", "#334155"),
       ...contatos(7, [62, 73, 84], "#0891b2", "#164e63", 4.5, "Fredoka", 50),
     ],
@@ -796,7 +796,7 @@ export const MODELOS: Modelo[] = [
       T("Horário de atendimento", 19, 15, 75, 6.4, "Montserrat", "#1a2744", { bold: true }),
       T("Segunda a sexta: 8h às 18h", 8, 42, 84, 5.4, "Montserrat", "#1a2744"),
       T("Sábado: 8h às 12h", 8, 56, 84, 5.4, "Montserrat", "#1a2744"),
-      T("Rua Exemplo, 123 · Rio Claro - SP", 8, 80, 84, 4.6, "Montserrat", "#1a2744", { bold: true }),
+      T("Rua Exemplo, 123 · Sua cidade - UF", 8, 80, 84, 4.6, "Montserrat", "#1a2744", { bold: true }),
     ],
   },
   {
@@ -842,7 +842,7 @@ export const MODELOS: Modelo[] = [
       { t: "line", x1: 56, y1: 100, x2: 100, y2: 8, stroke: "#fdba74", sw: 3 },
       { t: "icon", icon: "pin", x: 72.5, y: 28, size: 26, color: "#ea580c" },
       T("Como chegar", 7, 12, 46, 7.4, "Montserrat", "#9a3412", { bold: true }),
-      T("Rua Exemplo, 123\nCentro · Rio Claro - SP", 7, 33, 48, 5, "Montserrat", "#431407", { lh: 1.3 }),
+      T("Rua Exemplo, 123\nCentro · Sua cidade - UF", 7, 33, 48, 5, "Montserrat", "#431407", { lh: 1.3 }),
       T("Ponto de referência: ao lado da praça", 7, 58, 46, 4.3, "Montserrat", "#9a3412", { italic: true, lh: 1.25 }),
       ...L("whatsapp", TEL, 7, 82, "#ea580c", "#431407", 4.6, "Montserrat", 44, { bold: true }),
     ],
@@ -933,7 +933,7 @@ export const MODELOS: Modelo[] = [
       T("Descreva aqui a sua oferta, os produtos em destaque e a validade da promoção.", 10, 58, 80, 2.5, "Montserrat", "#ffffff", { align: "center", lh: 1.3 }),
       { t: "rect", x: 0, y: 80, w: 100, h: 20, fill: "#F5D000" },
       T("(19) 99999-9999", 5, 84, 90, 4, "Montserrat", "#1a2744", { bold: true, align: "center" }),
-      T("Rua Exemplo, 123 · Rio Claro - SP", 5, 91, 90, 2.2, "Montserrat", "#1a2744", { align: "center" }),
+      T("Rua Exemplo, 123 · Sua cidade - UF", 5, 91, 90, 2.2, "Montserrat", "#1a2744", { align: "center" }),
     ],
   },
   {
@@ -948,7 +948,7 @@ export const MODELOS: Modelo[] = [
       ]),
       { t: "rect", x: 8, y: 75, w: 84, h: 16, fill: "#7ee2a8", rx: 1.5 },
       T("(19) 99999-9999", 8, 78, 84, 3.4, "Poppins", "#0f3d2e", { bold: true, align: "center" }),
-      T("@seuinstagram · Rio Claro - SP", 8, 84.5, 84, 2.2, "Poppins", "#0f3d2e", { align: "center" }),
+      T("@seuinstagram · Sua cidade - UF", 8, 84.5, 84, 2.2, "Poppins", "#0f3d2e", { align: "center" }),
     ],
   },
   {
@@ -960,7 +960,7 @@ export const MODELOS: Modelo[] = [
       T("SÁBADO · 20 DE DEZEMBRO · 19H", 8, 34, 84, 2.4, "Montserrat", "#ffffff", { align: "center", cs: 150 }),
       { t: "line", x1: 42, y1: 42, x2: 58, y2: 42, stroke: "#d4a937", sw: 0.25 },
       T("Conte aqui o que vai acontecer, as atrações e o que está incluso no ingresso.", 12, 48, 76, 2.5, "Montserrat", "#f5f5f4", { align: "center", lh: 1.35 }),
-      T("Local do evento · Rio Claro - SP", 8, 82, 84, 2.4, "Montserrat", "#d4a937", { align: "center" }),
+      T("Local do evento · Sua cidade - UF", 8, 82, 84, 2.4, "Montserrat", "#d4a937", { align: "center" }),
       T("Informações: (19) 99999-9999", 8, 87, 84, 2.2, "Montserrat", "#ffffff", { align: "center" }),
     ],
   },
@@ -991,7 +991,7 @@ export const MODELOS: Modelo[] = [
       { t: "line", x1: 40, y1: 46, x2: 60, y2: 46, stroke: "#d4a937", sw: 0.2 },
       T("SÁBADO, 20 DE DEZEMBRO\nA PARTIR DAS 9H", 8, 50, 84, 2.6, "Montserrat", "#f5f5f4", { align: "center", cs: 100, lh: 1.4 }),
       T("Brindes, descontos especiais e muitas novidades esperando por você.", 14, 63, 72, 2.4, "Montserrat", "#d4d4d4", { align: "center", lh: 1.35 }),
-      T("Rua Exemplo, 123 · Rio Claro - SP", 8, 86, 84, 2.3, "Montserrat", "#d4a937", { align: "center" }),
+      T("Rua Exemplo, 123 · Sua cidade - UF", 8, 86, 84, 2.3, "Montserrat", "#d4a937", { align: "center" }),
     ],
   },
   {
@@ -1003,7 +1003,7 @@ export const MODELOS: Modelo[] = [
       { t: "path", d: "faixa", x: 6, y: 40, w: 52, h: 8, fill: "#dc2626" },
       T("VENDE-SE", 8, 41.6, 48, 4, "Anton", "#ffffff", { align: "center" }),
       T("Casa com 3 dormitórios", 6, 53, 88, 3.6, "Montserrat", "#111111", { bold: true }),
-      ...[["house", "120 m² construídos · terreno de 250 m²"], ["key", "2 vagas de garagem · quintal amplo"], ["pin", "Bairro Exemplo · Rio Claro - SP"]].flatMap(([ic, tx], i) => [
+      ...[["house", "120 m² construídos · terreno de 250 m²"], ["key", "2 vagas de garagem · quintal amplo"], ["pin", "Bairro Exemplo · Sua cidade - UF"]].flatMap(([ic, tx], i) => [
         { t: "icon", icon: ic, x: 6, y: 61 + i * 5.5, size: 2.6, color: "#dc2626" } as El,
         T(tx, 12, 60.8 + i * 5.5, 82, 2.3, "Montserrat", "#333333"),
       ]),
@@ -1144,7 +1144,7 @@ export const MODELOS: Modelo[] = [
       { t: "icon", icon: "smile", x: 43, y: 10, size: 10, color: "#0d9488" },
       T("Seu sorriso merece cuidado", 6, 25, 88, 3.6, "Nunito", "#ffffff", { bold: true, align: "center" }),
       T("Nome da Clínica", 6, 43, 88, 4.2, "Nunito", "#134e4a", { bold: true, align: "center" }),
-      T("Dra. Seu Nome · CRO-SP 00000", 6, 49.5, 88, 2.2, "Nunito", "#0d9488", { align: "center" }),
+      T("Dra. Seu Nome · CRO-UF 00000", 6, 49.5, 88, 2.2, "Nunito", "#0d9488", { align: "center" }),
       ...lista(["Clareamento dental", "Implantes e próteses", "Aparelho ortodôntico", "Limpeza e prevenção"], 18, 56, 5.4, "checkc", "#14b8a6", "#334155", 2.6, "Nunito", 70),
       { t: "rect", x: 18, y: 79, w: 64, h: 7, fill: "#f59e0b", rx: 3.5 },
       T("AVALIAÇÃO GRATUITA", 18, 80.6, 64, 2.8, "Nunito", "#422006", { bold: true, align: "center" }),

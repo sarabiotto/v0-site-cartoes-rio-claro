@@ -180,7 +180,7 @@ export function AdFeedMockup() {
               </p>
               <p className="mt-1 flex items-center gap-1 text-[11px] font-semibold text-white/85">
                 <MapPin className="h-3 w-3 text-yellow-cmyk" />
-                Rio Claro-SP
+                Sua cidade
               </p>
             </div>
           </div>
@@ -210,7 +210,7 @@ export function AdFeedMockup() {
         <span className="text-xs font-bold leading-tight text-ink">
           Público
           <br />
-          por região
+          por localização
         </span>
       </div>
       <div className="animate-float-slow absolute -right-1 bottom-28 flex items-center gap-2 rounded-2xl bg-white px-3 py-2 shadow-xl sm:-right-8">

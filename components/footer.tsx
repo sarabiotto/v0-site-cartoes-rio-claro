@@ -3,6 +3,7 @@ import Link from "next/link"
 import { MapPin, Mail, Clock, Facebook, Instagram, MessageCircle, Calculator, ArrowRight } from "lucide-react"
 import { linkWhatsApp } from "@/lib/produtos"
 import { frentes } from "@/components/servicos/frentes"
+import { BotaoAvisoPrivacidade } from "@/components/aviso-privacidade"
 
 // `chamada`: mostra o bloco "Pronto para imprimir?" no topo do rodapé. Páginas que já
 // terminam com um CTA próprio (serviços) ou que são a própria calculadora passam `false`.
@@ -65,7 +66,7 @@ export function Footer({
               <Image src="/logo.png" alt="Cartões Rio Claro" width={180} height={70} className="h-14 w-auto" unoptimized />
             </div>
             <p className="text-sm leading-relaxed text-white/75">
-              Cartões Rio Claro - Representação Gráfica. Atendimento online para Rio Claro e região.
+              Cartões Rio Claro - Representação Gráfica. Atendimento online para clientes de qualquer lugar do Brasil.
             </p>
           </div>
 
@@ -117,9 +118,9 @@ export function Footer({
               <li className="flex items-start gap-3">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-cyan-cmyk" aria-hidden="true" />
                 <span>
-                  Rio Claro - SP
-                  <br />
                   Atendimento online
+                  <br />
+                  para todo o Brasil
                 </span>
               </li>
               <li className="flex items-center gap-3">
@@ -157,6 +158,7 @@ export function Footer({
               <Link
                 href="https://www.facebook.com/cartoes.rioclaro"
                 target="_blank"
+                rel="noopener noreferrer"
                 className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition-all hover:-translate-y-0.5 hover:bg-cyan-cmyk hover:text-ink"
                 aria-label="Facebook"
               >
@@ -165,6 +167,7 @@ export function Footer({
               <Link
                 href="https://www.instagram.com/cartoes.rioclaro"
                 target="_blank"
+                rel="noopener noreferrer"
                 className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition-all hover:-translate-y-0.5 hover:bg-magenta-cmyk"
                 aria-label="Instagram"
               >
@@ -176,6 +179,23 @@ export function Footer({
 
         <div className="mt-12 border-t border-white/10 pt-8 text-center text-sm text-white/60">
           <p>© {new Date().getFullYear()} Cartões Rio Claro - Representação Gráfica. Todos os direitos reservados.</p>
+          <nav aria-label="Informações legais" className="mt-3">
+            <ul className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+              <li>
+                <Link href="/privacidade" className="underline-offset-4 transition-colors hover:text-white hover:underline">
+                  Política de Privacidade
+                </Link>
+              </li>
+              <li>
+                <Link href="/termos" className="underline-offset-4 transition-colors hover:text-white hover:underline">
+                  Termos de Uso
+                </Link>
+              </li>
+              <li>
+                <BotaoAvisoPrivacidade className="underline-offset-4 transition-colors hover:text-white hover:underline" />
+              </li>
+            </ul>
+          </nav>
         </div>
       </div>
     </footer>

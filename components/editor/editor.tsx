@@ -22,6 +22,7 @@ import {
   ehImagem, ehLinha, ehTexto, ex, luminancia, marcasDeCorte, paraArquivo, paraHex, prepararObjeto, remendarBordaImagem,
   renderizarPagina, type Alinhamento,
 } from "./ferramentas"
+import { ACCEPT_IMAGEM, MAX_PROJETO_BYTES, imagemPermitida, paginaSegura, validarPagina } from "./seguranca"
 import { PREV_FORMAS, previaPath, caminho, carregarFontes, construir, corIcone, criarIcone, montarModelo, pintarIcone, pontosEstrela, vazia } from "./construir"
 import { Btn, Popover, PainelCor, SeletorCor, SeletorFonte, classeBtn } from "./ui"
 import { BordaForma, EfeitosTexto, EspacamentoTexto, FiltrosImagem, LinhaPainel, PosicaoPainel, RecorteImagem, TransparenciaPainel } from "./paineis"
@@ -315,7 +316,10 @@ export default function Editor() {
     // carrega o trabalho salvo do formato inicial
     try {
       const salvo = localStorage.getItem(chave("cartao"))
-      if (salvo) paginas.current = JSON.parse(salvo)
+      if (salvo) {
+        const p = JSON.parse(salvo)
+        paginas.current = { frente: paginaSegura(p?.frente), verso: paginaSegura(p?.verso) }
+      }
     } catch {}
     abrir("cartao", "frente")
 
@@ -437,6 +441,12 @@ export default function Editor() {
       const arq = [...(e.clipboardData?.items ?? [])].find((i) => i.type.startsWith("image/"))?.getAsFile()
       if (arq) {
         colouSistema.current = true
+        const erro = imagemPermitida(arq)
+        if (erro) {
+          e.preventDefault()
+          avisar(erro)
+          return
+        }
         e.preventDefault()
         inserirImagemArquivo(arq)
       }
@@ -615,6 +625,8 @@ export default function Editor() {
     })
 
   const inserirImagemArquivo = async (arquivo: Blob) => {
+    const erro = imagemPermitida(arquivo)
+    if (erro) return avisar(erro)
     try {
       const fimg = await fabric.FabricImage.fromURL(await lerImagem(arquivo, 1600))
       const { W, H } = dims.current
@@ -635,9 +647,16 @@ export default function Editor() {
     const arquivo = e.target.files?.[0]
     e.target.value = ""
     if (!arquivo) return
+    const erro = imagemPermitida(arquivo)
+    if (erro) return avisar(erro)
     const c = fc.current!
     const { W, H } = dims.current
-    const img = await fabric.FabricImage.fromURL(await lerImagem(arquivo, 2400))
+    let img: fabric.FabricImage
+    try {
+      img = await fabric.FabricImage.fromURL(await lerImagem(arquivo, 2400))
+    } catch {
+      return avisar("Não foi possível abrir essa imagem.")
+    }
     const esc = Math.max(W / img.width, H / img.height)
     img.set({ scaleX: esc, scaleY: esc, name: "fundo" } as Partial<fabric.FabricObject>)
     img.setPositionByOrigin(new fabric.Point(W / 2, H / 2), "center", "center")
@@ -917,7 +936,8 @@ export default function Editor() {
     registrar()
     try {
       const salvo = localStorage.getItem(chave(f))
-      paginas.current = salvo ? JSON.parse(salvo) : { frente: null, verso: null }
+      const p = salvo ? JSON.parse(salvo) : null
+      paginas.current = { frente: paginaSegura(p?.frente), verso: paginaSegura(p?.verso) }
     } catch {
       paginas.current = { frente: null, verso: null }
     }
@@ -1022,11 +1042,12 @@ export default function Editor() {
     const arq = e.target.files?.[0]
     e.target.value = ""
     if (!arq) return
+    if (arq.size > MAX_PROJETO_BYTES) return avisar("Arquivo de projeto muito grande")
     try {
       const dados = JSON.parse(await arq.text())
-      const f = dados.formato as FormatoId
-      if (!FORMATOS[f] || !dados.paginas || typeof dados.paginas !== "object") throw new Error("inválido")
-      paginas.current = { frente: dados.paginas.frente ?? null, verso: dados.paginas.verso ?? null }
+      const f = dados?.formato as FormatoId
+      if (typeof f !== "string" || !Object.prototype.hasOwnProperty.call(FORMATOS, f) || !dados.paginas || typeof dados.paginas !== "object") throw new Error("inválido")
+      paginas.current = { frente: validarPagina(dados.paginas.frente), verso: validarPagina(dados.paginas.verso) }
       formatoRef.current = f
       persistir()
       setFormato(f)
@@ -1080,7 +1101,7 @@ export default function Editor() {
       {/* eslint-disable-next-line @next/next/no-page-custom-font */}
       <link rel="stylesheet" href={GOOGLE_FONTS_URL} precedence="default" />
       {/* sempre montado: o botão "Imagem" da barra funciona em qualquer aba */}
-      <input ref={imagemRef} type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={enviarImagem} className="sr-only" tabIndex={-1} aria-hidden="true" />
+      <input ref={imagemRef} type="file" accept={ACCEPT_IMAGEM} onChange={enviarImagem} className="sr-only" tabIndex={-1} aria-hidden="true" />
 
       {/* Barra superior: formato, lado, desfazer */}
       <div className="flex flex-wrap items-center gap-2 border-b bg-[#1a2744] px-3 py-2 text-white">
@@ -1254,7 +1275,7 @@ export default function Editor() {
                 <p className="mb-2 text-sm font-semibold text-[#1a2744]">Imagem de fundo</p>
                 <label className={`${btn} w-full cursor-pointer py-6`}>
                   <Upload className="h-4 w-4" /> Enviar imagem de fundo
-                  <input type="file" accept="image/png,image/jpeg,image/webp" onChange={enviarFundo} className="sr-only" />
+                  <input type="file" accept={ACCEPT_IMAGEM} onChange={enviarFundo} className="sr-only" />
                 </label>
                 <p className="mt-2 text-xs text-slate-500">Ela cobre a arte inteira e fica atrás dos textos.</p>
               </div>

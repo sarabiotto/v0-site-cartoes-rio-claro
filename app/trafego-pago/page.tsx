@@ -30,14 +30,14 @@ import { SectionTitle, Etapas, InclusoLista, ComboRedesTrafego, CtaFinal } from 
 import { MSG_COMBO_REDES_TRAFEGO } from "@/components/servicos/frentes"
 
 export const metadata: Metadata = {
-  title: "Tráfego Pago em Rio Claro-SP: anúncios no Instagram, Facebook e Google | Cartões Rio Claro",
+  title: "Tráfego Pago: anúncios no Instagram, Facebook e Google | Cartões Rio Claro",
   description:
-    "Gestão de anúncios no Instagram, Facebook e Google para negócios de Rio Claro e região. Campanhas para WhatsApp, alcance local, tráfego e cadastros. Preço da gestão sob consulta.",
+    "Gestão de anúncios no Instagram, Facebook e Google para negócios de qualquer cidade, com atendimento online. Campanhas para WhatsApp, alcance local, tráfego e cadastros. Preço da gestão sob consulta.",
   alternates: { canonical: "/trafego-pago" },
 }
 
 const destaques = [
-  { icon: MapPin, label: "Público por região", color: "text-yellow-cmyk" },
+  { icon: MapPin, label: "Público por localização", color: "text-yellow-cmyk" },
   { icon: MessageCircle, label: "Campanhas para WhatsApp", color: "text-magenta-cmyk" },
   { icon: FileBarChart, label: "Relatório de acompanhamento", color: "text-cyan-cmyk" },
 ]
@@ -77,8 +77,8 @@ const etapas = [
   },
   {
     icon: Crosshair,
-    title: "Público e região",
-    text: "Definimos quem vai ver o anúncio: raio em Rio Claro ou bairros e cidades da região, faixa de idade e interesses.",
+    title: "Público e localização",
+    text: "Definimos quem vai ver o anúncio: raio ao redor do seu negócio ou bairros e cidades que você escolher, faixa de idade e interesses.",
   },
   {
     icon: Palette,
@@ -111,8 +111,8 @@ const faq = [
     a: "Nenhum anúncio tem resultado garantido. O que a gente faz é planejar, acompanhar de perto, ajustar e te mostrar no relatório o que está funcionando.",
   },
   {
-    q: "Dá para anunciar só para quem está em Rio Claro?",
-    a: "Dá. Os anúncios podem ser mostrados só para pessoas dentro de um raio ou em bairros e cidades que você escolher.",
+    q: "Dá para anunciar só para a minha cidade?",
+    a: "Dá. Os anúncios podem ser mostrados só para quem está na sua cidade, dentro de um raio ao redor do seu negócio ou em bairros e cidades que você escolher. E atendemos negócios de qualquer lugar do Brasil, tudo online.",
   },
   {
     q: "Meta Ads ou Google Ads: qual é melhor para mim?",
@@ -145,7 +145,7 @@ export default function TrafegoPagoPage() {
               <div className="text-center lg:text-left">
                 <span className="mb-5 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-white ring-1 ring-white/20 backdrop-blur">
                   <span className="h-2 w-2 rounded-full bg-yellow-cmyk" aria-hidden="true" />
-                  Tráfego Pago · Rio Claro-SP
+                  Tráfego Pago · Atendimento online
                 </span>
                 <h1 className="mb-6 text-balance text-4xl font-extrabold tracking-tight text-white md:text-5xl lg:text-6xl">
                   Anúncios para quem está <span className="text-gradient-cmyk">perto do seu negócio</span>
@@ -354,7 +354,7 @@ export default function TrafegoPagoPage() {
                 titulo="Na gestão está incluso"
                 itens={[
                   "Diagnóstico do negócio e do objetivo",
-                  "Definição de público e região",
+                  "Definição de público e localização",
                   "Configuração das campanhas",
                   "Acompanhamento e ajustes",
                   "Relatório de resultados",

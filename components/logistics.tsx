@@ -51,7 +51,7 @@ export function Logistics() {
               <Truck className="h-8 w-8" aria-hidden="true" />
             </div>
             <h3 className="mb-2 text-2xl font-bold text-ink">Entrega sob consulta</h3>
-            <p className="mb-6 text-ink/75">Prefere receber no seu endereço? Consulte o frete para a sua localização.</p>
+            <p className="mb-6 text-ink/75">Prefere receber no seu endereço? Consulte o frete para a sua localização. Atendemos clientes de qualquer lugar: arquivos e atendimento são feitos online, pelo WhatsApp.</p>
             <a
               href={linkWhatsApp("Olá! Gostaria de consultar o valor da entrega para o meu endereço.")}
               target="_blank"

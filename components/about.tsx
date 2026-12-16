@@ -37,13 +37,13 @@ export function About() {
           <div className="space-y-4 text-pretty leading-relaxed text-ink/75 md:text-lg">
             <p>
               A <strong className="text-ink">Cartões Rio Claro - Representação Gráfica</strong> oferece atendimento
-              online e personalizado para Rio Claro e região. Trabalhamos como representantes de grandes parques
+              online e personalizado para clientes de qualquer lugar do Brasil. Trabalhamos como representantes de grandes parques
               gráficos do país, garantindo a você acesso a preços competitivos e qualidade de impressão.
             </p>
             <p>
               Nossa missão é simplificar sua experiência: você nos envia o projeto, nós cuidamos de todo o processo
               junto às gráficas parceiras e o material pronto fica à sua espera para retirada no nosso local de
-              trabalho, em horário comercial, ou chega até você com entrega sob consulta.
+              trabalho, em horário comercial, ou chega até você com entrega sob consulta. Arquivos, aprovação de artes e atendimento são feitos online, pelo WhatsApp e e-mail, para clientes de qualquer cidade.
             </p>
           </div>
         </div>
