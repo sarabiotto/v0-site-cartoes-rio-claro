@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
-import { Sparkles, Wand2, Zap, LayoutTemplate, Type, ImagePlus, Lightbulb } from "lucide-react"
+import { Sparkles, Wand2, Zap, LayoutTemplate, Type, ImagePlus, Lightbulb, Palette } from "lucide-react"
+import { BotaoConsultar } from "@/components/consultar"
 
 const recursos = [
   { icon: LayoutTemplate, label: "Modelos prontos" },
@@ -88,6 +89,24 @@ export function CreateArt() {
               </div>
             </div>
           </div>
+        </div>
+
+        {/* Arte feita por nós */}
+        <div className="mt-6 flex flex-col items-center gap-5 rounded-[2rem] bg-ink px-6 py-8 text-center shadow-xl md:flex-row md:px-10 md:text-left">
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-magenta-cmyk text-white">
+            <Palette className="h-7 w-7" aria-hidden="true" />
+          </span>
+          <div className="flex-1">
+            <h3 className="text-balance text-2xl font-extrabold text-white">Sem tempo? A gente monta a arte para você</h3>
+            <p className="mt-1 text-pretty text-white/80">
+              Conte o que precisa e mande seu logo e suas informações. Montamos a arte do seu impresso e enviamos o
+              orçamento pelo WhatsApp.
+            </p>
+          </div>
+          <BotaoConsultar className="inline-flex items-center justify-center gap-2 h-12 shrink-0 rounded-full bg-yellow-cmyk px-7 text-base font-bold text-ink transition-transform hover:-translate-y-0.5 hover:bg-[#ffe633]">
+            <Palette className="h-5 w-5" aria-hidden="true" />
+            Quero que montem minha arte
+          </BotaoConsultar>
         </div>
       </div>
     </section>

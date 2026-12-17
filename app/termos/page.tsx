@@ -7,7 +7,7 @@ import { EMPRESA, identificacaoLegal } from "@/lib/empresa"
 export const metadata: Metadata = {
   title: "Termos de Uso | Cartões Rio Claro",
   description:
-    "Regras simples para usar o site da Cartões Rio Claro, a calculadora de preços, o editor de arte e para contratar nossos serviços.",
+    "Regras simples para usar o site da Cartões Rio Claro, a consulta de valores, o editor de arte e para contratar nossos serviços.",
 }
 
 const EMAIL = EMPRESA.email
@@ -16,7 +16,7 @@ export default function TermosPage() {
   const whats = linkWhatsApp("Olá! Tenho uma dúvida sobre os Termos de Uso do site.")
   const identificacao = identificacaoLegal()
   return (
-    <PaginaLegal titulo="Termos de Uso" atualizacao="16 de dezembro de 2026">
+    <PaginaLegal titulo="Termos de Uso" atualizacao="17 de dezembro de 2026">
       <section>
         <p>
           Estes termos explicam como funciona o site da <strong>{EMPRESA.nomeFantasia}</strong>
@@ -28,28 +28,27 @@ export default function TermosPage() {
       <section>
         <h2>1. Como funciona um pedido</h2>
         <p>
-          O site não vende nada automaticamente. Você simula o valor e envia o pedido pelo WhatsApp ou e-mail. Antes de
+          O site não vende nada automaticamente. Você consulta os valores e envia o pedido pelo WhatsApp ou e-mail. Antes de
           fechar, enviamos um resumo com produto, quantidade, valor total, forma de pagamento, prazo e, se houver,
           frete ou outros custos. O pedido só fica fechado quando você confirma esse resumo.
         </p>
       </section>
 
       <section>
-        <h2>2. Preços da calculadora e das páginas de serviços</h2>
+        <h2>2. Valores</h2>
         <ul>
           <li>
-            Os preços de impressos valem para o produto, a quantidade e as condições mostradas: pagamento à vista, arte
-            não inclusa e sem frete. Pagamento parcelado, entrega, formatação do arquivo ou qualquer item diferente do
-            simulado podem mudar o valor, e a diferença é sempre informada antes de você fechar.
+            Os valores não ficam no site: você consulta pelo WhatsApp e recebe o valor para o produto, a quantidade e as
+            condições que pediu. Vale o valor informado nessa conversa.
           </li>
           <li>
-            Nas redes sociais, os valores por item são de referência; o desconto de um pacote mensal é combinado com
-            você. A gestão de tráfego pago é sob consulta, e a verba dos anúncios é paga por você direto à plataforma
-            (Meta ou Google), separada do nosso serviço.
+            Nos impressos, a arte não está inclusa. Se o arquivo precisar de ajustes de formatação, o custo é combinado
+            antes. Artes feitas com inteligência artificial precisam estar nos padrões gráficos; não nos
+            responsabilizamos por letras pequenas, borradas ou deformadas vindas dessas artes.
           </li>
           <li>
-            Os preços do site podem ser atualizados. Vale o preço mostrado no momento em que você fez a solicitação,
-            para o mesmo produto e condições.
+            A gestão de tráfego pago não inclui a verba dos anúncios, que é paga por você direto à plataforma (Meta ou
+            Google), separada do nosso serviço.
           </li>
           <li>Pagamento dos impressos: 50% ao fechar o pedido e 50% na entrega, salvo outra forma combinada.</li>
         </ul>

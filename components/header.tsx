@@ -3,7 +3,8 @@
 import Image from "next/image"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { Menu, X, Truck, Calculator, Wand2, ChevronDown } from "lucide-react"
+import { Menu, X, Truck, Tag, Wand2, ChevronDown } from "lucide-react"
+import { BotaoConsultar } from "@/components/consultar"
 import { useState } from "react"
 import {
   DropdownMenu,
@@ -29,8 +30,8 @@ export function Header() {
         <div className="container mx-auto flex items-center justify-center gap-2 px-4">
           <Truck className="h-4 w-4 shrink-0 text-yellow-cmyk" aria-hidden="true" />
           <span>
-            <strong className="font-semibold text-yellow-cmyk">Retirada grátis</strong> no nosso local em horário
-            comercial · Entrega sob consulta pelo WhatsApp
+            <strong className="font-semibold text-yellow-cmyk">Atendimento 100% online</strong> · Retirada grátis ou
+            entrega sob consulta
           </span>
         </div>
       </div>
@@ -104,15 +105,10 @@ export function Header() {
               <Wand2 className="h-4 w-4" aria-hidden="true" />
               Criar arte
             </Link>
-            <Button
-              asChild
-              className="ml-2 rounded-full bg-yellow-cmyk font-semibold text-ink shadow-sm transition-transform hover:-translate-y-0.5 hover:bg-[#ffe633] hover:shadow-md"
-            >
-              <Link href="/orcamento" className="flex items-center gap-2">
-                <Calculator className="h-4 w-4" aria-hidden="true" />
-                Calculadora de Preços
-              </Link>
-            </Button>
+            <BotaoConsultar className="ml-2 inline-flex items-center gap-2 rounded-full bg-yellow-cmyk px-4 py-2 text-sm font-semibold text-ink shadow-sm transition-transform hover:-translate-y-0.5 hover:bg-[#ffe633] hover:shadow-md">
+              <Tag className="h-4 w-4" aria-hidden="true" />
+              Consultar valores
+            </BotaoConsultar>
           </nav>
 
           {/* Botão do menu mobile */}
@@ -174,15 +170,13 @@ export function Header() {
                     Criar minha arte
                   </Link>
                 </Button>
-                <Button
-                  asChild
-                  className="w-full rounded-full bg-yellow-cmyk font-semibold text-ink hover:bg-[#ffe633]"
+                <BotaoConsultar
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-full bg-yellow-cmyk px-4 text-sm font-semibold text-ink hover:bg-[#ffe633]"
                 >
-                  <Link href="/orcamento" onClick={() => setMobileMenuOpen(false)} className="flex items-center justify-center gap-2">
-                    <Calculator className="h-4 w-4" />
-                    Calculadora de Preços
-                  </Link>
-                </Button>
+                  <Tag className="h-4 w-4" aria-hidden="true" />
+                  Consultar valores
+                </BotaoConsultar>
               </div>
             </nav>
           </div>

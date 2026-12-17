@@ -1,7 +1,5 @@
-import Link from "next/link"
-import { Check, X, MessageCircle, ArrowRight } from "lucide-react"
+import { Check, X } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
-import { linkWhatsApp } from "@/lib/produtos"
 
 /* Blocos reaproveitados pelas páginas de serviço (/redes-sociais e /trafego-pago). */
 
@@ -110,63 +108,6 @@ export function InclusoLista({
         ))}
       </ul>
     </div>
-  )
-}
-
-export function ComboRedesTrafego({
-  titulo,
-  texto,
-  mensagem,
-  link,
-}: {
-  titulo: string
-  texto: string
-  mensagem: string
-  link: { href: string; label: string }
-}) {
-  return (
-    <section className="bg-white py-14 md:py-20">
-      <div className="container mx-auto px-4 md:px-6">
-        <div className="relative isolate overflow-hidden rounded-[2rem] bg-ink px-6 py-10 text-white shadow-xl md:px-12 md:py-14">
-          <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
-            <div className="absolute -left-20 -top-20 h-72 w-72 rounded-full bg-magenta-cmyk/35 blur-3xl" />
-            <div className="absolute -bottom-24 right-10 h-72 w-72 rounded-full bg-yellow-cmyk/20 blur-3xl" />
-            <div className="bg-halftone absolute inset-0 text-white/[0.05]" />
-          </div>
-          <div className="grid items-center gap-8 lg:grid-cols-[1.5fr_1fr]">
-            <div>
-              <span className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider ring-1 ring-white/20">
-                <span className="h-2 w-2 rounded-full bg-magenta-cmyk" aria-hidden="true" />
-                Redes Sociais
-                <span className="text-white/60">+</span>
-                <span className="h-2 w-2 rounded-full bg-yellow-cmyk" aria-hidden="true" />
-                Tráfego Pago
-              </span>
-              <h2 className="text-balance text-3xl font-black tracking-tight md:text-4xl">{titulo}</h2>
-              <p className="mt-3 max-w-2xl text-pretty text-white/85 md:text-lg">{texto}</p>
-            </div>
-            <div className="flex flex-col gap-3 lg:items-end">
-              <a
-                href={linkWhatsApp(mensagem)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-yellow-cmyk px-7 py-3.5 font-bold text-ink shadow-lg transition-transform hover:-translate-y-0.5 hover:bg-[#ffe633]"
-              >
-                <MessageCircle className="h-5 w-5" aria-hidden="true" />
-                Quero o pacote Criativos + Tráfego
-              </a>
-              <Link
-                href={link.href}
-                className="inline-flex items-center justify-center gap-1.5 text-sm font-bold text-white underline-offset-4 hover:underline"
-              >
-                {link.label}
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
   )
 }
 

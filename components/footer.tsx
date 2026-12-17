@@ -1,13 +1,14 @@
 import Image from "next/image"
 import Link from "next/link"
-import { MapPin, Mail, Clock, Facebook, Instagram, MessageCircle, Calculator, ArrowRight } from "lucide-react"
+import { MapPin, Mail, Clock, Facebook, Instagram, MessageCircle, ArrowRight } from "lucide-react"
+import { BotaoConsultar } from "@/components/consultar"
 import { linkWhatsApp } from "@/lib/produtos"
 import { frentes } from "@/components/servicos/frentes"
 import { BotaoAvisoPrivacidade } from "@/components/aviso-privacidade"
 import { EMPRESA, identificacaoLegal } from "@/lib/empresa"
 
 // `chamada`: mostra o bloco "Pronto para imprimir?" no topo do rodapé. Páginas que já
-// terminam com um CTA próprio (serviços) ou que são a própria calculadora passam `false`.
+// terminam com um CTA próprio (serviços) ou a própria consulta de valores passam `false`.
 // `mensagemWhatsApp`: texto pré-preenchido dos links de WhatsApp do rodapé.
 export function Footer({
   chamada = true,
@@ -37,16 +38,10 @@ export function Footer({
             <p className="text-2xl font-extrabold tracking-tight md:text-3xl">
               Pronto para <span className="text-yellow-cmyk">imprimir</span>?
             </p>
-            <p className="mt-1 text-white/75">Calcule o valor agora e peça pelo WhatsApp.</p>
+            <p className="mt-1 text-white/75">Consulte os valores e peça pelo WhatsApp.</p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row">
-            <Link
-              href="/orcamento"
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-yellow-cmyk px-6 py-3 font-bold text-ink transition-transform hover:-translate-y-0.5"
-            >
-              <Calculator className="h-5 w-5" aria-hidden="true" />
-              Calcular preço
-            </Link>
+            <BotaoConsultar className="inline-flex items-center justify-center gap-2 rounded-full bg-yellow-cmyk px-6 py-3 font-bold text-ink transition-transform hover:-translate-y-0.5" />
             <a
               href={whatsHref}
               target="_blank"
@@ -93,7 +88,7 @@ export function Footer({
               {[
                 { href: "/#como-funciona", label: "Como funciona" },
                 { href: "/#sobre", label: "Sobre nós" },
-                { href: "/orcamento", label: "Calculadora de Preços" },
+                { href: "/orcamento", label: "Consultar valores" },
                 { href: "/criar-arte", label: "Criar minha arte" },
               ].map((l) => (
                 <li key={l.href}>

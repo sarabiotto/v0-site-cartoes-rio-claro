@@ -17,7 +17,9 @@ import {
   RotateCcw,
 } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
-import { formatarReais, linkWhatsApp } from "@/lib/produtos"
+import { linkWhatsApp } from "@/lib/produtos"
+
+const formatarReais = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })
 
 type ItemId = "post" | "carrossel" | "reel" | "story"
 type Quantidades = Record<ItemId, number>

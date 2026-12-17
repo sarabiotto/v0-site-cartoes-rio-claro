@@ -35,7 +35,7 @@ export default function CriarArtePage() {
           <p className="mt-4 text-sm text-foreground/60">
             Quer saber o valor?{" "}
             <Link href="/orcamento" className="font-semibold text-[#1a2744] underline">
-              Use a calculadora de preços
+              Consulte os valores
             </Link>
             .
           </p>

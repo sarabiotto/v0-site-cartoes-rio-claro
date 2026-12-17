@@ -43,5 +43,3 @@ export const frentes: Frente[] = [
 ]
 
 // Mensagens de WhatsApp compartilhadas entre páginas.
-export const MSG_COMBO_REDES_TRAFEGO =
-  "Olá! Tenho interesse no pacote Criativos + Tráfego Pago. Podemos conversar sobre o meu negócio?"

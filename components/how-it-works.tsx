@@ -6,8 +6,8 @@ const passos = [
   {
     n: "1",
     icon: Wand2,
-    title: "Crie sua arte",
-    text: "Monte cartões e folhetos no nosso editor online, grátis. Já tem a arte pronta? Pode usar a sua.",
+    title: "Arte: sua, nossa ou do editor",
+    text: "Já tem a arte? Pode usar. Quer fazer você mesmo? Use o editor grátis. Prefere não se preocupar? A gente monta a arte do seu impresso.",
     link: { href: "/criar-arte", label: "Abrir o editor" },
     badge: "bg-cyan-cmyk text-ink",
     soft: "bg-cyan-soft",
@@ -17,9 +17,9 @@ const passos = [
   {
     n: "2",
     icon: MessageCircle,
-    title: "Peça pelo WhatsApp",
-    text: "Veja o valor estimado na calculadora e envie o pedido com um toque. Confirmamos valor e prazo com você.",
-    link: { href: "/orcamento", label: "Calcular preço" },
+    title: "Receba o orçamento",
+    text: "Conte o que precisa na caixinha \"Consultar valores\" e envie pelo WhatsApp. Mandamos o orçamento com valor e prazo.",
+    link: { href: "/orcamento", label: "Consultar valores" },
     badge: "bg-magenta-cmyk text-white",
     soft: "bg-magenta-soft",
     linkColor: "text-magenta-ink",

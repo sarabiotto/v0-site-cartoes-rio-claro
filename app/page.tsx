@@ -7,7 +7,6 @@ import { Services } from "@/components/services"
 import { About } from "@/components/about"
 import { Footer } from "@/components/footer"
 import { WhatsAppFloat } from "@/components/whatsapp-float"
-import { DoImpressoAoDigital } from "@/components/do-impresso-ao-digital"
 import { AtendimentoOnline } from "@/components/atendimento-online"
 
 export default function Home() {
@@ -21,7 +20,6 @@ export default function Home() {
         <Services />
         <CreateArt />
         <Logistics />
-        <DoImpressoAoDigital />
         <About />
       </main>
       <Footer />

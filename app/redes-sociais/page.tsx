@@ -5,7 +5,6 @@ import {
   Palette,
   Tag,
   MessageCircle,
-  Calculator,
   Store,
   Scissors,
   Beer,
@@ -13,10 +12,6 @@ import {
   Wrench,
   Rocket,
   Search,
-  Users,
-  Image as ImageIcon,
-  Gift,
-  Clapperboard,
   CheckCircle2,
   Send,
 } from "lucide-react"
@@ -24,16 +19,15 @@ import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { WhatsAppFloat } from "@/components/whatsapp-float"
 import { linkWhatsApp } from "@/lib/produtos"
-import { SimuladorRedes } from "@/components/servicos/simulador-redes"
+import { BotaoValoresWhats } from "@/components/consultar"
 import { PhoneFeed, StoriesStrip } from "@/components/servicos/mockups"
 import { Faq } from "@/components/servicos/faq"
-import { SectionTitle, Etapas, InclusoLista, ComboRedesTrafego, CtaFinal } from "@/components/servicos/blocos"
-import { MSG_COMBO_REDES_TRAFEGO } from "@/components/servicos/frentes"
+import { SectionTitle, Etapas, InclusoLista, CtaFinal } from "@/components/servicos/blocos"
 
 export const metadata: Metadata = {
   title: "Gestão de Redes Sociais para o seu negócio | Cartões Rio Claro",
   description:
-    "Gestão de Instagram para negócios de qualquer cidade, com atendimento online: posts, carrosséis, reels e stories com a cara da sua marca. Monte seu pacote e veja o valor na hora.",
+    "Gestão de Instagram para negócios de qualquer cidade, com atendimento online: posts, carrosséis, reels e stories com a cara da sua marca. Consulte os valores pelo WhatsApp.",
   alternates: { canonical: "/redes-sociais" },
 }
 
@@ -50,45 +44,6 @@ const publico = [
   { icon: UtensilsCrossed, label: "Restaurantes e lanchonetes" },
   { icon: Wrench, label: "Prestadores de serviço" },
   { icon: Rocket, label: "Quem está abrindo o negócio" },
-]
-
-const servicos = [
-  {
-    icon: Search,
-    title: "Análise do seu perfil",
-    text: "Olhamos seu Instagram como o cliente olha: bio, destaques, foto, constância e o que já funciona melhor por lá.",
-    tile: "bg-cyan-cmyk text-ink",
-  },
-  {
-    icon: Users,
-    title: "Olhar nos concorrentes",
-    text: "Vemos o que performa no perfil de concorrentes e negócios parecidos, para usar a seu favor (sem copiar).",
-    tile: "bg-magenta-cmyk text-white",
-  },
-  {
-    icon: CalendarDays,
-    title: "Plano de conteúdo de 30 dias",
-    text: "Um calendário com o que vai ao ar no mês: temas, formatos e datas importantes para o seu ramo.",
-    tile: "bg-yellow-cmyk text-ink",
-  },
-  {
-    icon: ImageIcon,
-    title: "Criativos com a sua identidade",
-    text: "Posts, carrosséis e stories com as cores, fontes e logo da sua marca, as mesmas do seu cartão e folheto.",
-    tile: "bg-ink text-white",
-  },
-  {
-    icon: Gift,
-    title: "Campanhas sazonais",
-    text: "Artes para datas que vendem: Natal, Dia das Mães, Black Friday, aniversário da loja e o que fizer sentido para você.",
-    tile: "bg-magenta-cmyk text-white",
-  },
-  {
-    icon: Clapperboard,
-    title: "Reels com edição simples",
-    text: "Você grava no celular, manda pelo WhatsApp e a gente edita com cortes, textos e música.",
-    tile: "bg-cyan-cmyk text-ink",
-  },
 ]
 
 const etapas = [
@@ -122,15 +77,11 @@ const etapas = [
 const faq = [
   {
     q: "Preciso escolher um pacote pronto?",
-    a: "Não. Você monta o pacote com o que faz sentido para o seu negócio. Os preços por item são de referência e, no pacote, a condição é combinada pelo WhatsApp.",
-  },
-  {
-    q: "Os valores do simulador já são o preço final?",
-    a: "São a soma dos preços de referência de cada item. No pacote mensal fechado, a gente conversa um desconto conforme o tamanho do pacote.",
+    a: "Não. Você conta o que precisa (posts, carrosséis, reels, stories) e a gente monta o pacote do tamanho do seu negócio, com os valores pelo WhatsApp.",
   },
   {
     q: "Eu preciso gravar os vídeos dos reels?",
-    a: "Sim, nos reels com edição simples você grava no celular e manda pra gente; nós cuidamos dos cortes, textos e música. Se preferir, monte seu pacote só com posts, carrosséis e stories.",
+    a: "Sim, nos reels com edição simples você grava no celular e manda pra gente; nós cuidamos dos cortes, textos e música. Se preferir, o pacote pode ter só posts, carrosséis e stories.",
   },
   {
     q: "Vou ver as artes antes de publicar?",
@@ -173,17 +124,11 @@ export default function RedesSociaisPage() {
                   Seu Instagram em dia, <span className="text-gradient-cmyk">com a cara da sua marca</span>
                 </h1>
                 <p className="mx-auto mb-8 max-w-xl text-pretty text-lg text-white/85 md:text-xl lg:mx-0">
-                  A gente planeja, cria e organiza os posts do seu negócio todo mês. Você escolhe o que precisa, vê o
-                  valor na hora e acompanha tudo pelo WhatsApp.
+                  A gente planeja, cria e organiza os posts do seu negócio todo mês. Você escolhe o que precisa, consulta os
+                  valores e acompanha tudo pelo WhatsApp.
                 </p>
                 <div className="flex flex-col items-center justify-center gap-4 sm:flex-row lg:justify-start">
-                  <a
-                    href="#monte-seu-pacote"
-                    className="inline-flex h-12 items-center gap-2 rounded-full bg-yellow-cmyk px-8 text-base font-bold text-ink shadow-lg shadow-yellow-cmyk/20 transition-transform hover:-translate-y-0.5 hover:bg-[#ffe633]"
-                  >
-                    <Calculator className="h-5 w-5" aria-hidden="true" />
-                    Montar meu pacote
-                  </a>
+                  <BotaoValoresWhats servico="redes" className="inline-flex h-12 items-center gap-2 rounded-full bg-yellow-cmyk px-8 text-base font-bold text-ink shadow-lg shadow-yellow-cmyk/20 transition-transform hover:-translate-y-0.5 hover:bg-[#ffe633]" />
                   <a
                     href={linkWhatsApp(
                       "Olá! Vim pela página de Redes Sociais do site e quero saber mais sobre a gestão do meu Instagram.",
@@ -249,40 +194,6 @@ export default function RedesSociaisPage() {
           </div>
         </section>
 
-        {/* 3. O que a gente faz */}
-        <section className="relative overflow-hidden bg-cyan-soft py-16 md:py-24">
-          <div className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-magenta-cmyk/10 blur-3xl" aria-hidden="true" />
-          <div className="container relative mx-auto px-4 md:px-6">
-            <SectionTitle
-              eyebrow="O que a gente faz"
-              eyebrowClass="text-cyan-ink"
-              title="Do planejamento ao post pronto"
-              sub="Tudo o que entra na gestão do seu Instagram, pensado para o seu ramo e para a sua cidade."
-            />
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {servicos.map((s) => (
-                <article
-                  key={s.title}
-                  className="group flex gap-4 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-ink/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl sm:block sm:p-6 md:p-7"
-                >
-                  <span
-                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-md sm:mb-5 ${s.tile} transition-transform group-hover:-rotate-6 group-hover:scale-110`}
-                  >
-                    <s.icon className="h-6 w-6" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <h3 className="mb-1.5 text-lg font-bold text-ink sm:mb-2">{s.title}</h3>
-                    <p className="text-sm leading-relaxed text-ink/75">{s.text}</p>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* 4 e 5. Simulador + pacotes sugeridos */}
-        <SimuladorRedes />
-
         {/* 6. Como funciona */}
         <section id="como-funciona" className="scroll-mt-24 bg-yellow-soft py-16 md:py-24">
           <div className="container mx-auto px-4 md:px-6">
@@ -337,29 +248,15 @@ export default function RedesSociaisPage() {
           </div>
         </section>
 
-        {/* 8. Combo Redes + Tráfego */}
-        <ComboRedesTrafego
-          titulo="Quer que mais gente veja seus posts?"
-          texto="Junte a gestão do Instagram com anúncios para quem está perto de você. No pacote Criativos + Tráfego, a gente cria as artes e também cuida dos anúncios. Combinamos tudo numa conversa."
-          mensagem={MSG_COMBO_REDES_TRAFEGO}
-          link={{ href: "/trafego-pago", label: "Entender como funciona o tráfego pago" }}
-        />
-
         {/* 9. FAQ */}
         <Faq perguntas={faq} cor="magenta" />
 
         {/* 10. CTA final */}
         <CtaFinal
           titulo="Bora deixar seu Instagram em dia?"
-          texto="Monte seu pacote ou chame a gente no WhatsApp. A conversa é sem compromisso."
+          texto="Consulte os valores ou chame a gente no WhatsApp. A conversa é sem compromisso."
         >
-          <a
-            href="#monte-seu-pacote"
-            className="inline-flex items-center gap-2 rounded-full bg-yellow-cmyk px-7 py-3.5 font-bold text-ink shadow-lg transition-transform hover:-translate-y-0.5 hover:bg-[#ffe633]"
-          >
-            <Calculator className="h-5 w-5" aria-hidden="true" />
-            Montar meu pacote
-          </a>
+          <BotaoValoresWhats servico="redes" className="inline-flex items-center gap-2 rounded-full bg-yellow-cmyk px-7 py-3.5 font-bold text-ink shadow-lg transition-transform hover:-translate-y-0.5 hover:bg-[#ffe633]" />
           <a
             href={linkWhatsApp("Olá! Quero deixar o Instagram do meu negócio em dia. Podemos conversar?")}
             target="_blank"

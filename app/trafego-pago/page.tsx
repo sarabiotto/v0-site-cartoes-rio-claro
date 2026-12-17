@@ -8,15 +8,10 @@ import {
   Search,
   MousePointerClick,
   ClipboardList,
-  Stethoscope,
-  Crosshair,
-  Palette,
-  Rocket,
   Wallet,
   Settings2,
   Info,
   ListChecks,
-  ArrowDown,
   Plus,
   Megaphone,
 } from "lucide-react"
@@ -25,9 +20,9 @@ import { Footer } from "@/components/footer"
 import { WhatsAppFloat } from "@/components/whatsapp-float"
 import { linkWhatsApp } from "@/lib/produtos"
 import { AdFeedMockup, RaioMapa } from "@/components/servicos/mockups"
+import { BotaoValoresWhats } from "@/components/consultar"
 import { Faq } from "@/components/servicos/faq"
-import { SectionTitle, Etapas, InclusoLista, ComboRedesTrafego, CtaFinal } from "@/components/servicos/blocos"
-import { MSG_COMBO_REDES_TRAFEGO } from "@/components/servicos/frentes"
+import { SectionTitle, InclusoLista, CtaFinal } from "@/components/servicos/blocos"
 
 export const metadata: Metadata = {
   title: "Tráfego Pago: anúncios no Instagram, Facebook e Google | Cartões Rio Claro",
@@ -66,34 +61,6 @@ const objetivos = [
     title: "Cadastros (leads)",
     text: "Para coletar contatos de interessados por meio de um formulário.",
     tile: "bg-ink text-white",
-  },
-]
-
-const etapas = [
-  {
-    icon: Stethoscope,
-    title: "Diagnóstico",
-    text: "Entendemos seu negócio, seu objetivo, quem é seu cliente e quanto você quer investir. Também olhamos seu perfil e o que a concorrência local anuncia.",
-  },
-  {
-    icon: Crosshair,
-    title: "Público e localização",
-    text: "Definimos quem vai ver o anúncio: raio ao redor do seu negócio ou bairros e cidades que você escolher, faixa de idade e interesses.",
-  },
-  {
-    icon: Palette,
-    title: "Material do anúncio",
-    text: "Os anúncios usam as artes e vídeos que você já tem. Se quiser que a gente crie os criativos, isso fica no pacote Criativos + Tráfego, combinado numa conversa.",
-  },
-  {
-    icon: Rocket,
-    title: "Campanha no ar",
-    text: "Configuramos a campanha na plataforma escolhida com o objetivo certo e a verba combinada.",
-  },
-  {
-    icon: FileBarChart,
-    title: "Acompanhamento e relatório",
-    text: "Acompanhamos os números, fazemos ajustes durante a campanha e te mandamos um relatório com o que aconteceu e os próximos passos.",
   },
 ]
 
@@ -166,13 +133,7 @@ export default function TrafegoPagoPage() {
                     <Megaphone className="h-5 w-5" aria-hidden="true" />
                     Quero anunciar
                   </a>
-                  <a
-                    href="#como-funciona"
-                    className="inline-flex h-12 items-center gap-2 rounded-full border-2 border-cyan-cmyk px-7 text-base font-semibold text-white transition-colors hover:bg-cyan-cmyk hover:text-ink"
-                  >
-                    <ArrowDown className="h-5 w-5" aria-hidden="true" />
-                    Como funciona
-                  </a>
+                  <BotaoValoresWhats servico="trafego" className="inline-flex h-12 items-center gap-2 rounded-full border-2 border-cyan-cmyk px-7 text-base font-semibold text-white transition-colors hover:bg-cyan-cmyk hover:text-ink" />
                 </div>
                 <ul className="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-sm font-medium text-white/90 lg:justify-start">
                   {destaques.map((d) => (
@@ -275,14 +236,6 @@ export default function TrafegoPagoPage() {
                 </article>
               ))}
             </div>
-          </div>
-        </section>
-
-        {/* 4. Como funciona */}
-        <section id="como-funciona" className="scroll-mt-24 bg-white py-16 md:py-24">
-          <div className="container mx-auto px-4 md:px-6">
-            <SectionTitle eyebrow="Passo a passo" eyebrowClass="text-cyan-ink" title="Do diagnóstico ao acompanhamento" />
-            <Etapas etapas={etapas} />
           </div>
         </section>
 
@@ -401,14 +354,6 @@ export default function TrafegoPagoPage() {
             </div>
           </div>
         </section>
-
-        {/* 7. Combo */}
-        <ComboRedesTrafego
-          titulo="Anúncio rende mais com perfil cuidado"
-          texto="Quem clica no anúncio vai olhar seu Instagram. No pacote Criativos + Tráfego, a gente cria as artes dos anúncios e cuida do perfil com a mesma identidade. Combinamos tudo numa conversa."
-          mensagem={MSG_COMBO_REDES_TRAFEGO}
-          link={{ href: "/redes-sociais", label: "Ver gestão de redes sociais" }}
-        />
 
         {/* 8. FAQ */}
         <Faq perguntas={faq} cor="yellow" />
