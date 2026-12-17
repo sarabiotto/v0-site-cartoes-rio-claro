@@ -1,8 +1,8 @@
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import Image from "next/image"
-import { Wand2, Sparkles, Instagram, Printer, Megaphone } from "lucide-react"
 import { BotaoConsultar } from "@/components/consultar"
+import { Palette, Wand2, MapPin, MessageCircle, Sparkles, Instagram, Printer, Megaphone } from "lucide-react"
 
 const materials = [
   { src: "/cartoes-visita.webp", label: "Cartões de Visita", ring: "ring-cyan-cmyk", tag: "bg-cyan-cmyk text-ink" },
@@ -11,6 +11,13 @@ const materials = [
   { src: "/taloes.webp", label: "Talões", ring: "ring-white/60", tag: "bg-white text-ink" },
 ]
 
+const destaques = [
+  { icon: Wand2, label: "Editor de arte grátis", color: "text-cyan-cmyk" },
+  { icon: Palette, label: "Montamos sua arte", color: "text-yellow-cmyk" },
+  { icon: MessageCircle, label: "Pedido pelo WhatsApp", color: "text-magenta-cmyk" },
+  { icon: MapPin, label: "Retirada grátis no local", color: "text-yellow-cmyk" },
+  { icon: Instagram, label: "Gestão de redes sociais", color: "text-magenta-cmyk", href: "/redes-sociais" },
+]
 
 export function Hero() {
   return (
@@ -66,10 +73,19 @@ export function Hero() {
               Impressos que dão <span className="text-gradient-cmyk">cor ao seu negócio</span>
             </h1>
             <p className="mx-auto mb-8 max-w-xl text-pretty text-lg text-white/85 md:text-xl lg:mx-0">
-              Tudo pelo WhatsApp, sem sair de casa.
+              Cartões de visita, folhetos e banners em lona com atendimento 100% online: você resolve tudo do sofá ou do trabalho. Consulte os
+              valores pelo WhatsApp, crie sua arte grátis ou deixe que a gente monta para você, e retire no nosso local. E agora também cuidamos do{" "}
+              <Link href="/redes-sociais" className="font-semibold text-white underline decoration-magenta-cmyk decoration-2 underline-offset-4 hover:decoration-white">
+                seu Instagram
+              </Link>{" "}
+              e dos{" "}
+              <Link href="/trafego-pago" className="font-semibold text-white underline decoration-yellow-cmyk decoration-2 underline-offset-4 hover:decoration-white">
+                seus anúncios
+              </Link>
+              .
             </p>
             <div className="flex flex-col items-center justify-center gap-4 sm:flex-row lg:justify-start">
-              <BotaoConsultar className="inline-flex h-12 items-center gap-2 rounded-full bg-yellow-cmyk px-8 text-base font-bold text-ink shadow-lg shadow-yellow-cmyk/20 transition-transform hover:-translate-y-0.5 hover:bg-[#ffe633]" />
+              <BotaoConsultar className="inline-flex items-center justify-center gap-2 h-12 rounded-full bg-yellow-cmyk px-8 text-base font-bold text-ink shadow-lg shadow-yellow-cmyk/20 transition-transform hover:-translate-y-0.5 hover:bg-[#ffe633]" />
               <div className="relative">
                 <Button
                   asChild
@@ -79,7 +95,7 @@ export function Hero() {
                 >
                   <Link href="/criar-arte" className="flex items-center gap-2">
                     <Wand2 className="h-5 w-5" />
-                    Criar minha arte
+                    Crie sua arte do seu jeito
                   </Link>
                 </Button>
                 <span className="absolute -right-2 -top-3 flex items-center gap-1 rounded-full bg-magenta-cmyk px-2.5 py-0.5 text-xs font-bold text-white shadow-md">
@@ -89,6 +105,23 @@ export function Hero() {
               </div>
             </div>
 
+            <ul className="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-sm font-medium text-white/90 lg:justify-start">
+              {destaques.map((d) => (
+                <li key={d.label}>
+                  {"href" in d && d.href ? (
+                    <Link href={d.href} className="flex items-center gap-2 hover:text-white hover:underline">
+                      <d.icon className={`h-4 w-4 ${d.color}`} aria-hidden="true" />
+                      {d.label}
+                    </Link>
+                  ) : (
+                    <span className="flex items-center gap-2">
+                      <d.icon className={`h-4 w-4 ${d.color}`} aria-hidden="true" />
+                      {d.label}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
           </div>
 
           {/* Materiais com "folhas" coloridas atrás, como no logo */}

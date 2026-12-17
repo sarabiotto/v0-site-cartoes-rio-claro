@@ -41,3 +41,5 @@ export const frentes: Frente[] = [
     tile: "bg-yellow-cmyk text-ink",
   },
 ]
+
+// Mensagens de WhatsApp compartilhadas entre páginas.

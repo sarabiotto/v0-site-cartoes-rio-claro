@@ -16,6 +16,7 @@ import { frentes } from "@/components/servicos/frentes"
 
 const navLinks = [
   { href: "/#como-funciona", label: "Como funciona", dot: "bg-cyan-cmyk" },
+  { href: "/#sobre", label: "Sobre", dot: "bg-yellow-cmyk" },
   { href: "/#localizacao", label: "Contato", dot: "bg-cyan-cmyk" },
 ]
 

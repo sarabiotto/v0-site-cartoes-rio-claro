@@ -87,6 +87,7 @@ export function Footer({
             <ul className="space-y-2.5 text-sm text-white/75">
               {[
                 { href: "/#como-funciona", label: "Como funciona" },
+                { href: "/#sobre", label: "Sobre nós" },
                 { href: "/orcamento", label: "Consultar valores" },
                 { href: "/criar-arte", label: "Criar minha arte" },
               ].map((l) => (

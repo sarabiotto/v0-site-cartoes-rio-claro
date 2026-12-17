@@ -1,3 +1,4 @@
+import { Check, X } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 
 /* Blocos reaproveitados pelas páginas de serviço (/redes-sociais e /trafego-pago). */
@@ -30,6 +31,86 @@ export function SectionTitle({
   )
 }
 
+export type Etapa = { icon: LucideIcon; title: string; text: string }
+
+const etapaCores = [
+  "bg-cyan-cmyk text-ink",
+  "bg-magenta-cmyk text-white",
+  "bg-yellow-cmyk text-ink",
+  "bg-ink text-white",
+  "bg-cyan-cmyk text-ink",
+]
+
+export function Etapas({ etapas }: { etapas: Etapa[] }) {
+  return (
+    <div className="relative">
+      <div
+        className="bg-cmyk-stripe pointer-events-none absolute left-[10%] right-[10%] top-8 hidden h-1 rounded-full opacity-50 lg:block"
+        aria-hidden="true"
+      />
+      <ol className="relative grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+        {etapas.map((e, i) => (
+          <li
+            key={e.title}
+            className="group relative flex gap-4 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-ink/5 transition-all hover:-translate-y-1 hover:shadow-lg sm:flex-col sm:gap-0 lg:items-center lg:text-center"
+          >
+            <div className="flex shrink-0 items-start sm:mb-4 lg:flex-col lg:items-center">
+              <span
+                className={`relative flex h-14 w-14 items-center justify-center rounded-2xl shadow-md ${etapaCores[i % etapaCores.length]} transition-transform group-hover:-rotate-6`}
+              >
+                <e.icon className="h-6 w-6" aria-hidden="true" />
+                <span className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-white text-xs font-black text-ink shadow ring-1 ring-ink/10">
+                  {i + 1}
+                </span>
+              </span>
+            </div>
+            <div>
+              <h3 className="mb-1.5 font-bold text-ink">{e.title}</h3>
+              <p className="text-sm leading-relaxed text-ink/75">{e.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
+}
+
+export function InclusoLista({
+  titulo,
+  itens,
+  tipo,
+}: {
+  titulo: string
+  itens: React.ReactNode[]
+  tipo: "sim" | "nao"
+}) {
+  const sim = tipo === "sim"
+  return (
+    <div className={`rounded-3xl p-6 md:p-8 ${sim ? "bg-white shadow-md ring-1 ring-cyan-cmyk/30" : "bg-white/60 ring-1 ring-ink/10"}`}>
+      <h3 className="mb-5 flex items-center gap-3 text-xl font-bold text-ink">
+        <span
+          className={`flex h-9 w-9 items-center justify-center rounded-xl ${sim ? "bg-cyan-cmyk text-ink" : "bg-magenta-soft text-magenta-ink"}`}
+        >
+          {sim ? <Check className="h-5 w-5" aria-hidden="true" /> : <X className="h-5 w-5" aria-hidden="true" />}
+        </span>
+        {titulo}
+      </h3>
+      <ul className="space-y-3">
+        {itens.map((item, i) => (
+          <li key={i} className="flex items-start gap-3 text-ink/85">
+            {sim ? (
+              <Check className="mt-0.5 h-5 w-5 shrink-0 text-cyan-ink" aria-hidden="true" />
+            ) : (
+              <X className="mt-0.5 h-5 w-5 shrink-0 text-magenta-ink" aria-hidden="true" />
+            )}
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 export function CtaFinal({
   titulo,
   texto,
@@ -53,49 +134,5 @@ export function CtaFinal({
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">{children}</div>
       </div>
     </section>
-  )
-}
-
-/** Três passos curtos, em uma linha no computador. */
-export function PassosCurtos({ passos }: { passos: { title: string; text: string }[] }) {
-  const cores = ["bg-cyan-cmyk text-ink", "bg-magenta-cmyk text-white", "bg-yellow-cmyk text-ink"]
-  const fundos = ["bg-cyan-soft", "bg-magenta-soft", "bg-yellow-soft"]
-  return (
-    <ol className="grid gap-4 md:grid-cols-3 md:gap-6">
-      {passos.map((p, i) => (
-        <li key={p.title} className={`flex items-center gap-4 rounded-3xl ${fundos[i % 3]} p-5 md:p-6`}>
-          <span
-            className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-xl font-black shadow-md ${cores[i % 3]}`}
-          >
-            {i + 1}
-          </span>
-          <div>
-            <h3 className="text-lg font-bold text-ink">{p.title}</h3>
-            <p className="text-sm text-ink/75">{p.text}</p>
-          </div>
-        </li>
-      ))}
-    </ol>
-  )
-}
-
-/** Grade de cartões curtos (ícone + título + uma linha). */
-export function CartoesCurtos({
-  itens,
-}: {
-  itens: { icon: LucideIcon; title: string; text: string; tile: string }[]
-}) {
-  return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {itens.map((s) => (
-        <article key={s.title} className="flex flex-col gap-3 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-ink/5">
-          <span className={`flex h-12 w-12 items-center justify-center rounded-2xl shadow-md ${s.tile}`}>
-            <s.icon className="h-6 w-6" aria-hidden="true" />
-          </span>
-          <h3 className="text-lg font-bold text-ink">{s.title}</h3>
-          <p className="text-sm text-ink/75">{s.text}</p>
-        </article>
-      ))}
-    </div>
   )
 }
