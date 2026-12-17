@@ -1,11 +1,11 @@
 "use client"
 
 import { createContext, useCallback, useContext, useMemo, useState } from "react"
-import { Check, CreditCard, FileText, Flag, Instagram, Megaphone, MessageCircle, MoreHorizontal, Tag } from "lucide-react"
+import { Check, CreditCard, FileText, Flag, MessageCircle, MoreHorizontal, Tag } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { itensConsulta, mensagemConsulta, type Escolhas } from "@/lib/consulta"
-import { linkWhatsApp } from "@/lib/produtos"
+import { linkWhatsApp, MSG_VALORES } from "@/lib/produtos"
 
 /* ------------------------------------------------------------------
    Caixinha "Consultar valores": a pessoa escolhe o que quer (ou escreve)
@@ -17,8 +17,6 @@ const visual: Record<string, { icon: LucideIcon; tile: string; ring: string }> =
   cartao: { icon: CreditCard, tile: "bg-cyan-cmyk text-ink", ring: "ring-cyan-cmyk bg-cyan-soft" },
   folheto: { icon: FileText, tile: "bg-magenta-cmyk text-white", ring: "ring-magenta-cmyk bg-magenta-soft" },
   banner: { icon: Flag, tile: "bg-yellow-cmyk text-ink", ring: "ring-yellow-cmyk bg-yellow-soft" },
-  redes: { icon: Instagram, tile: "bg-magenta-cmyk text-white", ring: "ring-magenta-cmyk bg-magenta-soft" },
-  trafego: { icon: Megaphone, tile: "bg-yellow-cmyk text-ink", ring: "ring-yellow-cmyk bg-yellow-soft" },
   outro: { icon: MoreHorizontal, tile: "bg-ink text-white", ring: "ring-ink bg-ink/5" },
 }
 
@@ -53,7 +51,7 @@ export function FormConsulta({ inicial, aoEnviar }: { inicial?: string; aoEnviar
       {/* 1. O que você quer */}
       <fieldset>
         <legend className="mb-3 text-sm font-bold text-ink">1. O que você quer? (pode marcar mais de um)</legend>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-2">
           {itensConsulta.map((item) => {
             const v = visual[item.id]
             const ativo = selecionados.includes(item.id)
@@ -80,6 +78,17 @@ export function FormConsulta({ inicial, aoEnviar }: { inicial?: string; aoEnviar
             )
           })}
         </div>
+        <p className="mt-3 text-xs text-ink/70">
+          Redes sociais ou tráfego pago? Peça os valores pelo WhatsApp:{" "}
+          <a href={linkWhatsApp(MSG_VALORES.redes)} target="_blank" rel="noopener noreferrer" className="font-bold text-magenta-ink underline underline-offset-2">
+            redes sociais
+          </a>{" "}
+          ou{" "}
+          <a href={linkWhatsApp(MSG_VALORES.trafego)} target="_blank" rel="noopener noreferrer" className="font-bold text-ink underline underline-offset-2">
+            tráfego pago
+          </a>
+          .
+        </p>
       </fieldset>
 
       {/* 2. Opções de cada item escolhido */}
@@ -266,5 +275,27 @@ export function BotaoConsultar({
         </>
       )}
     </button>
+  )
+}
+
+/** Redes sociais e tráfego: o botão só abre o WhatsApp; o link dos valores é enviado na conversa. */
+export function BotaoValoresWhats({
+  servico,
+  className = "",
+  children,
+}: {
+  servico: "redes" | "trafego"
+  className?: string
+  children?: React.ReactNode
+}) {
+  return (
+    <a href={linkWhatsApp(MSG_VALORES[servico])} target="_blank" rel="noopener noreferrer" className={className}>
+      {children ?? (
+        <>
+          <Tag className="h-5 w-5" aria-hidden="true" />
+          Consultar valores
+        </>
+      )}
+    </a>
   )
 }

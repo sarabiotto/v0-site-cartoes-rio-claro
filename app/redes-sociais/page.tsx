@@ -19,7 +19,7 @@ import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { WhatsAppFloat } from "@/components/whatsapp-float"
 import { linkWhatsApp } from "@/lib/produtos"
-import { BotaoConsultar } from "@/components/consultar"
+import { BotaoValoresWhats } from "@/components/consultar"
 import { PhoneFeed, StoriesStrip } from "@/components/servicos/mockups"
 import { Faq } from "@/components/servicos/faq"
 import { SectionTitle, Etapas, InclusoLista, CtaFinal } from "@/components/servicos/blocos"
@@ -128,7 +128,7 @@ export default function RedesSociaisPage() {
                   valores e acompanha tudo pelo WhatsApp.
                 </p>
                 <div className="flex flex-col items-center justify-center gap-4 sm:flex-row lg:justify-start">
-                  <BotaoConsultar item="redes" className="inline-flex h-12 items-center gap-2 rounded-full bg-yellow-cmyk px-8 text-base font-bold text-ink shadow-lg shadow-yellow-cmyk/20 transition-transform hover:-translate-y-0.5 hover:bg-[#ffe633]" />
+                  <BotaoValoresWhats servico="redes" className="inline-flex h-12 items-center gap-2 rounded-full bg-yellow-cmyk px-8 text-base font-bold text-ink shadow-lg shadow-yellow-cmyk/20 transition-transform hover:-translate-y-0.5 hover:bg-[#ffe633]" />
                   <a
                     href={linkWhatsApp(
                       "Olá! Vim pela página de Redes Sociais do site e quero saber mais sobre a gestão do meu Instagram.",
@@ -256,7 +256,7 @@ export default function RedesSociaisPage() {
           titulo="Bora deixar seu Instagram em dia?"
           texto="Consulte os valores ou chame a gente no WhatsApp. A conversa é sem compromisso."
         >
-          <BotaoConsultar item="redes" className="inline-flex items-center gap-2 rounded-full bg-yellow-cmyk px-7 py-3.5 font-bold text-ink shadow-lg transition-transform hover:-translate-y-0.5 hover:bg-[#ffe633]" />
+          <BotaoValoresWhats servico="redes" className="inline-flex items-center gap-2 rounded-full bg-yellow-cmyk px-7 py-3.5 font-bold text-ink shadow-lg transition-transform hover:-translate-y-0.5 hover:bg-[#ffe633]" />
           <a
             href={linkWhatsApp("Olá! Quero deixar o Instagram do meu negócio em dia. Podemos conversar?")}
             target="_blank"

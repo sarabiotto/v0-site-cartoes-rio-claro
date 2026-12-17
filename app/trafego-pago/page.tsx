@@ -20,7 +20,7 @@ import { Footer } from "@/components/footer"
 import { WhatsAppFloat } from "@/components/whatsapp-float"
 import { linkWhatsApp } from "@/lib/produtos"
 import { AdFeedMockup, RaioMapa } from "@/components/servicos/mockups"
-import { BotaoConsultar } from "@/components/consultar"
+import { BotaoValoresWhats } from "@/components/consultar"
 import { Faq } from "@/components/servicos/faq"
 import { SectionTitle, InclusoLista, CtaFinal } from "@/components/servicos/blocos"
 
@@ -133,7 +133,7 @@ export default function TrafegoPagoPage() {
                     <Megaphone className="h-5 w-5" aria-hidden="true" />
                     Quero anunciar
                   </a>
-                  <BotaoConsultar item="trafego" className="inline-flex h-12 items-center gap-2 rounded-full border-2 border-cyan-cmyk px-7 text-base font-semibold text-white transition-colors hover:bg-cyan-cmyk hover:text-ink" />
+                  <BotaoValoresWhats servico="trafego" className="inline-flex h-12 items-center gap-2 rounded-full border-2 border-cyan-cmyk px-7 text-base font-semibold text-white transition-colors hover:bg-cyan-cmyk hover:text-ink" />
                 </div>
                 <ul className="mt-10 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-sm font-medium text-white/90 lg:justify-start">
                   {destaques.map((d) => (

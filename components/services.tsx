@@ -1,6 +1,6 @@
 import Link from "next/link"
 import { CreditCard, FileText, Flag, Instagram, Megaphone, ArrowRight, Tag } from "lucide-react"
-import { BotaoConsultar } from "@/components/consultar"
+import { BotaoConsultar, BotaoValoresWhats } from "@/components/consultar"
 
 const servicos = [
   {
@@ -71,13 +71,25 @@ export function Services() {
                 <h3 className="mb-1 text-lg font-bold text-ink">{s.title}</h3>
                 <p className="mb-5 text-sm text-ink/70">{s.text}</p>
                 <div className="mt-auto flex flex-col gap-2">
-                  <BotaoConsultar
-                    item={s.id}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-full bg-ink px-4 py-2.5 text-sm font-bold text-white transition-transform hover:-translate-y-0.5"
-                  >
+                  {s.id === "redes" || s.id === "trafego" ? (
+                    <BotaoValoresWhats
+                      servico={s.id}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-full bg-ink px-4 py-2.5 text-sm font-bold text-white transition-transform hover:-translate-y-0.5"
+                  
+                    >
                     <Tag className="h-4 w-4" aria-hidden="true" />
                     Consultar valores
-                  </BotaoConsultar>
+                                      </BotaoValoresWhats>
+                  ) : (
+                    <BotaoConsultar
+                      item={s.id}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-full bg-ink px-4 py-2.5 text-sm font-bold text-white transition-transform hover:-translate-y-0.5"
+                  
+                    >
+                    <Tag className="h-4 w-4" aria-hidden="true" />
+                    Consultar valores
+                                      </BotaoConsultar>
+                  )}
                   {s.saibaMais ? (
                     <Link
                       href={s.saibaMais}

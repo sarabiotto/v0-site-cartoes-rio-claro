@@ -22,7 +22,12 @@ export type ItemConsulta = {
 const arte: Grupo = {
   id: "arte",
   titulo: "Arte",
-  opcoes: ["Já tenho a arte", "Vou criar no editor do site", "Preciso que criem"],
+  opcoes: [
+    "Tenho a arte formatada para impressão",
+    "Tenho a arte feita em IA ou Canva",
+    "Vou criar no editor",
+    "Preciso que criem",
+  ],
 }
 
 export const itensConsulta: ItemConsulta[] = [
@@ -75,31 +80,6 @@ export const itensConsulta: ItemConsulta[] = [
       },
       { id: "quantidade", titulo: "Quantidade", opcoes: ["1", "2", "3", "5"], outro: true },
       arte,
-    ],
-  },
-  {
-    id: "redes",
-    nome: "Redes sociais",
-    grupos: [
-      {
-        id: "precisa",
-        titulo: "O que você precisa",
-        opcoes: ["Posts", "Carrosséis", "Reels", "Stories", "Gestão completa do Instagram"],
-        multi: true,
-      },
-    ],
-  },
-  {
-    id: "trafego",
-    nome: "Tráfego pago (anúncios)",
-    grupos: [
-      {
-        id: "objetivo",
-        titulo: "Objetivo",
-        opcoes: ["Mais mensagens no WhatsApp", "Clientes da minha região", "Mais seguidores", "Divulgar promoção ou evento"],
-        multi: true,
-      },
-      { id: "onde", titulo: "Onde anunciar", opcoes: ["Instagram e Facebook", "Google", "Ainda não sei"] },
     ],
   },
   {
